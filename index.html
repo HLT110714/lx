@@ -8,7 +8,6 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      /* 模块透明度已拉至最低 */
       --alpha: 0.02;
       --text-main: #2b3a20;
       --text-sub: #4a5d3a;
@@ -924,6 +923,11 @@
           nameSpan.className = 'name';
           nameSpan.textContent = site.name;
           card.appendChild(nameSpan);
+
+          card.addEventListener('click', function () {
+            leaveMusic();
+          });
+
           grid.appendChild(card);
         });
 
@@ -1147,6 +1151,27 @@
           localStorage.setItem('musicAssets', JSON.stringify(musicAssets));
           localStorage.setItem('currentMusicId', currentMusicId);
         } catch (e) {}
+      }
+
+      // 离开前是否在播放
+      var wasPlayingBeforeLeave = false;
+
+      function leaveMusic() {
+        try {
+          wasPlayingBeforeLeave = !audio.paused;
+          if (!audio.paused) {
+            audio.pause();
+            btn.title = '背景音乐已暂停（点击播放）';
+          }
+        } catch (e) {}
+      }
+
+      function resumeMusicIfNeeded() {
+        if (!wasPlayingBeforeLeave) return;
+        wasPlayingBeforeLeave = false;
+        if (audio.paused) {
+          audio.play().then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
+        }
       }
 
       function applyMusicById(id) {
@@ -1638,6 +1663,17 @@
           btn.title = '背景音乐已暂停（点击播放）';
         }
       });
+
+      // ===== 离开暂停，回来恢复 =====
+      window.addEventListener('pagehide', leaveMusic);
+      window.addEventListener('beforeunload', leaveMusic);
+      window.addEventListener('blur', leaveMusic);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) leaveMusic();
+        else resumeMusicIfNeeded();
+      });
+      window.addEventListener('focus', resumeMusicIfNeeded);
+      window.addEventListener('pageshow', resumeMusicIfNeeded);
 
       renderSites();
 
