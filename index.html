@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>积极向上，逐光而行</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -62,21 +62,26 @@
       --logo-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
     }
 
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
       color: var(--text-main);
-      background-image: url("https://upload-bbs.miyoushe.com/upload/2025/09/30/162891450/f71f30e005011ea1cd4b2022f5433214_3652339814097738185.jpg");
+      background-color: #dce9b8;
       background-size: cover;
       background-position: center center;
       background-attachment: fixed;
-      background-color: #dce9b8;
       display: flex;
       align-items: center;
       justify-content: flex-start;
       padding: 36px 5vw;
       position: relative;
-      overflow-x: hidden;
       transition: color .25s ease;
     }
 
@@ -178,15 +183,15 @@
 
     .card .del-btn {
       position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 18px;
-      height: 18px;
+      top: 2px;
+      right: 2px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       border: none;
       background: rgba(0,0,0,.35);
       color: #fff;
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1;
       cursor: pointer;
       display: none;
@@ -248,11 +253,7 @@
       box-shadow: none;
       color: var(--text-sub);
     }
-    .add-card .plus {
-      font-size: 26px;
-      font-weight: 700;
-      line-height: 1;
-    }
+    .add-card .plus { font-size: 26px; font-weight: 700; line-height: 1; }
 
     .fab-group {
       position: fixed;
@@ -296,7 +297,7 @@
       position: fixed;
       right: 22px;
       z-index: 21;
-      width: 210px;
+      width: 230px;
       padding: 12px 14px;
       border-radius: 14px;
       background: var(--panel-bg);
@@ -305,6 +306,8 @@
       color: var(--text-main);
       font-size: 12px;
       display: none;
+      max-height: 70vh;
+      overflow-y: auto;
       transition: background .2s linear;
     }
     .slider-panel.show { display: block; }
@@ -329,18 +332,18 @@
 
     .settings-panel label {
       display: block;
-      margin: 6px 0 4px;
+      margin: 8px 0 4px;
       font-weight: 700;
     }
     .settings-panel input[type="text"],
     .settings-panel input[type="url"] {
       width: 100%;
-      padding: 7px 8px;
+      padding: 8px 9px;
       border-radius: 8px;
       border: none;
       background: rgba(255,255,255,.65);
       color: #24301c;
-      font-size: 12px;
+      font-size: 16px;
       margin-bottom: 6px;
     }
     [data-theme="dark"] .settings-panel input[type="text"],
@@ -351,14 +354,14 @@
 
     .panel-btn {
       width: 100%;
-      padding: 8px;
+      padding: 10px;
       border-radius: 8px;
       border: none;
       background: #6fd3a0;
       color: #163023;
       font-weight: 800;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 13px;
       margin-top: 4px;
     }
     .panel-btn.secondary {
@@ -366,19 +369,42 @@
       color: inherit;
       margin-top: 6px;
     }
+    .panel-btn.danger {
+      background: rgba(224, 108, 117, 0.28);
+      color: #7a1f26;
+      margin-top: 10px;
+    }
+    [data-theme="dark"] .panel-btn.danger { color: #ffb3b8; }
 
-    .file-row {
+    .file-row { display: flex; gap: 6px; margin-bottom: 4px; }
+    .file-row input[type="file"] { font-size: 12px; flex: 1; min-width: 0; }
+
+    .asset-list {
       display: flex;
+      flex-direction: column;
       gap: 6px;
-      margin-bottom: 4px;
+      margin-top: 6px;
+      max-height: 120px;
+      overflow-y: auto;
     }
-    .file-row input[type="file"] {
-      font-size: 11px;
-      flex: 1;
-      min-width: 0;
+    .asset-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(111, 211, 160, 0.15);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .asset-item.active { background: rgba(111, 211, 160, 0.45); font-weight: 800; }
+    .asset-item .asset-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .asset-item .asset-del {
+      border: none; background: transparent; color: inherit; cursor: pointer;
+      font-weight: 800; opacity: .65; font-size: 15px; padding: 2px 4px;
     }
 
-    /* 欢迎遮罩 */
     .welcome {
       position: fixed; inset: 0; z-index: 100;
       display: flex; align-items: center; justify-content: center;
@@ -390,6 +416,7 @@
       width: 100%; max-width: 430px; padding: 26px 28px; border-radius: 20px;
       background: rgba(255,255,255,.96); color: #24301c;
       box-shadow: 0 18px 48px rgba(0,0,0,.3); text-align: left;
+      max-height: 86vh; overflow-y: auto;
     }
     [data-theme="dark"] .welcome-card { background: rgba(18,24,16,.96); color: #eef5e6; }
     .welcome-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
@@ -398,24 +425,24 @@
     .welcome-card li::before { content: "· "; font-weight: 800; color: #4ca97a; }
     .welcome-hint { margin-top: 18px; text-align: center; font-size: 12px; font-weight: 700; color: #4ca97a; }
 
-    /* 日历弹窗 */
     .calendar-overlay {
       position: fixed; inset: 0; z-index: 60;
       background: rgba(10,16,8,.5); display: none;
-      align-items: center; justify-content: center; padding: 20px;
+      align-items: center; justify-content: center; padding: 16px;
     }
     .calendar-overlay.show { display: flex; }
     .calendar-panel {
       width: 100%; max-width: 460px; border-radius: 18px;
       background: rgba(255,255,255,.98); color: #24301c;
       box-shadow: 0 20px 60px rgba(0,0,0,.35); padding: 18px 20px 16px;
+      max-height: 90vh; overflow-y: auto;
     }
     [data-theme="dark"] .calendar-panel { background: rgba(18,24,16,.98); color: #eef5e6; }
     .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .cal-title { font-size: 16px; font-weight: 800; }
     .cal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
     .cal-controls select, .cal-btn {
-      font-size: 12px; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 13px; border: none; border-radius: 8px; padding: 7px 10px;
       background: rgba(111,211,160,.22); color: inherit; cursor: pointer; font-weight: 700;
     }
     .cal-btn:hover { background: rgba(111,211,160,.4); }
@@ -436,17 +463,46 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
     .cal-close {
-      margin-top: 12px; width: 100%; padding: 8px; border-radius: 10px; border: none;
+      margin-top: 12px; width: 100%; padding: 10px; border-radius: 10px; border: none;
       background: #6fd3a0; color: #163023; font-size: 13px; font-weight: 800; cursor: pointer;
     }
 
+    .confirm-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(10, 16, 8, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .confirm-overlay.show { display: flex; }
+
+    .confirm-card {
+      width: 100%; max-width: 320px; padding: 20px 20px 16px;
+      border-radius: 18px; background: rgba(255,255,255,.98); color: #24301c;
+      box-shadow: 0 18px 48px rgba(0,0,0,.35);
+    }
+    [data-theme="dark"] .confirm-card { background: rgba(18,24,16,.98); color: #eef5e6; }
+
+    .confirm-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .confirm-card p { font-size: 13px; line-height: 1.5; opacity: .82; margin-bottom: 16px; }
+
+    .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .confirm-btn {
+      padding: 8px 14px; border-radius: 10px; border: none;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .confirm-btn.cancel { background: rgba(111,211,160,.22); color: inherit; }
+    .confirm-btn.ok { background: #e06c75; color: #fff; }
+
     @media (orientation: portrait) {
       body {
-        background-image: url("https://upload-bbs.miyoushe.com/upload/2023/11/11/352386279/027ad232383fb3b52b4ba7b04f96a7fe_7031467220802069624.jpg?x-oss-process=image/resize,s_600/quality,q_80/auto-orient,0/interlace,1/format,jpg");
-        background-position: center top; background-attachment: scroll;
-        justify-content: center; align-items: flex-start; padding: 32px 18px 120px;
+        background-position: center top;
+        background-attachment: scroll;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 28px 16px calc(150px + env(safe-area-inset-bottom));
       }
-      body::before { background: linear-gradient(180deg, var(--mask-start) 0%, var(--mask-mid) 55%, var(--mask-start) 100%); }
+      body::before {
+        background: linear-gradient(180deg, var(--mask-start) 0%, var(--mask-mid) 55%, var(--mask-start) 100%);
+      }
       .container { max-width: 620px; }
       .header, .time-panel { text-align: center; align-items: center; }
       .date-row { align-items: center; }
@@ -455,10 +511,14 @@
 
     @media (max-width: 900px) {
       body {
-        justify-content: center; padding: 28px 18px 120px;
-        background-position: 70% center; background-attachment: scroll;
+        justify-content: center;
+        padding: 24px 16px calc(150px + env(safe-area-inset-bottom));
+        background-position: 70% center;
+        background-attachment: scroll;
       }
-      body::before { background: linear-gradient(180deg, var(--mask-start) 0%, var(--mask-mid) 60%, var(--mask-start) 100%); }
+      body::before {
+        background: linear-gradient(180deg, var(--mask-start) 0%, var(--mask-mid) 60%, var(--mask-start) 100%);
+      }
       .container { max-width: 640px; }
       .header, .time-panel { text-align: center; align-items: center; }
       .date-row { align-items: center; }
@@ -466,17 +526,60 @@
     }
 
     @media (max-width: 560px) {
+      body { padding: 20px 12px calc(156px + env(safe-area-inset-bottom)); }
+      .header { margin-bottom: 14px; }
+      .header h1 { font-size: 24px; }
+      .header p { font-size: 13px; }
+      .time-panel { padding: 14px 16px; margin-bottom: 14px; border-radius: 16px; }
+      .clock { font-size: 32px; }
+      .date-row { font-size: 13px; }
+
       .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .card { padding: 14px 6px 12px; border-radius: 12px; }
-      .logo-wrap { width: 34px; height: 34px; padding: 4px; }
-      .name { font-size: 11.5px; }
-      .fab-group { right: 16px; bottom: 16px; }
+      .card { padding: 14px 6px 12px; border-radius: 12px; min-height: 88px; }
+      .logo-wrap { width: 38px; height: 38px; padding: 4px; }
+      .name { font-size: 12px; }
+
+      .card .del-btn {
+        display: flex; width: 24px; height: 24px;
+        font-size: 14px; background: rgba(0,0,0,.45);
+      }
+
+      .fab-group {
+        left: 0; right: 0; bottom: 0;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        flex-direction: row; justify-content: center; align-items: center;
+        gap: 12px; background: var(--panel-bg);
+        box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
+      }
+      .fab { width: 46px; height: 46px; }
+
+      .slider-panel {
+        left: 12px; right: 12px; width: auto;
+        bottom: calc(72px + env(safe-area-inset-bottom));
+        max-height: 56vh; border-radius: 16px;
+      }
+      .alpha-panel, .volume-panel, .settings-panel {
+        bottom: calc(72px + env(safe-area-inset-bottom));
+      }
+
+      .settings-panel input[type="text"],
+      .settings-panel input[type="url"] { font-size: 16px; }
+
+      .welcome { padding: 16px; }
+      .welcome-card { padding: 20px 18px; }
+
+      .calendar-panel { padding: 14px 12px 12px; }
+      .cal-day { min-height: 48px; font-size: 12px; }
+      .cal-day .lunar-mini { font-size: 8px; }
+
+      .confirm-card { padding: 18px 16px 14px; }
+    }
+
+    @media (max-width: 360px) {
+      .grid { gap: 8px; }
+      .card { padding: 12px 4px 10px; min-height: 80px; }
+      .name { font-size: 11px; }
       .fab { width: 42px; height: 42px; }
-      .alpha-panel { right: 16px; bottom: 120px; }
-      .volume-panel { right: 16px; bottom: 174px; }
-      .settings-panel { right: 16px; bottom: 228px; }
-      .calendar-panel { padding: 14px 14px 12px; }
-      .cal-day { min-height: 46px; font-size: 12px; }
     }
   </style>
 </head>
@@ -486,10 +589,10 @@
       <h2>欢迎到来</h2>
       <p class="lead">这里汇集常用平台，一点直达，陪你奔赴每一天。</p>
       <ul>
-        <li>常用平台导航：点击卡片直达；支持自行添加/删除网址，添加时自动生成图标。</li>
+        <li>常用平台导航：点击卡片直达；支持添加/删除网址，添加时自动生成图标。</li>
         <li>时间与农历：自动对时，显示公历、星期与农历；点击可查看前后十年日历。</li>
-        <li>右下角悬浮按钮：音量、透明度、主题切换、音乐开关、自定义设置。</li>
-        <li>可自定义背景图与音乐，所有设置自动保存在本机。</li>
+        <li>按钮区：自定义设置、音量、透明度、主题切换、音乐开关。</li>
+        <li>默认内置多张本地背景（bg1~bg4.jpg）与多首本地音乐（music1~music3.mp3），可在自定义设置中自由切换，上传的项也会记住。</li>
       </ul>
       <div class="welcome-hint">点击任意位置进入</div>
     </div>
@@ -524,7 +627,6 @@
     <input type="range" id="alpha-range" min="0" max="100" value="55" />
   </div>
 
-  <!-- 自定义设置面板 -->
   <div class="slider-panel settings-panel" id="settings-panel" aria-label="自定义设置">
     <div class="panel-title"><span>自定义设置</span></div>
 
@@ -536,18 +638,17 @@
 
     <label for="bg-url">自定义背景图片 URL</label>
     <input type="url" id="bg-url" placeholder="https://...jpg" />
-    <div class="file-row">
-      <input type="file" id="bg-file" accept="image/*" />
-    </div>
-    <button class="panel-btn" id="apply-bg-btn">应用背景</button>
-    <button class="panel-btn secondary" id="reset-bg-btn">恢复默认背景</button>
+    <div class="file-row"><input type="file" id="bg-file" accept="image/*" /></div>
+    <button class="panel-btn" id="apply-bg-btn">添加并应用背景</button>
+    <div class="asset-list" id="bg-list"></div>
 
     <label for="music-url">自定义音乐 URL</label>
     <input type="url" id="music-url" placeholder="https://...mp3" />
-    <div class="file-row">
-      <input type="file" id="music-file" accept="audio/*" />
-    </div>
-    <button class="panel-btn" id="apply-music-btn">应用音乐</button>
+    <div class="file-row"><input type="file" id="music-file" accept="audio/*" /></div>
+    <button class="panel-btn" id="apply-music-btn">添加并应用音乐</button>
+    <div class="asset-list" id="music-list"></div>
+
+    <button class="panel-btn danger" id="reset-all-btn">一键重置全部</button>
   </div>
 
   <div class="fab-group">
@@ -579,7 +680,7 @@
       </svg>
     </button>
 
-    <button id="music-toggle" class="fab" title="背景音乐：樱花泪" aria-label="切换背景音乐">
+    <button id="music-toggle" class="fab" title="背景音乐" aria-label="切换背景音乐">
       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <circle cx="46" cy="48" r="34" fill="#6fd3a0"/>
         <path d="M 30 14 A 42 42 0 1 1 18 58" fill="none" stroke="#22303c" stroke-width="5" stroke-linecap="round"/>
@@ -594,12 +695,9 @@
     </button>
   </div>
 
-  <!-- 日历弹窗 -->
   <div class="calendar-overlay" id="calendar-overlay">
     <div class="calendar-panel">
-      <div class="cal-head">
-        <div class="cal-title" id="cal-title">日历</div>
-      </div>
+      <div class="cal-head"><div class="cal-title" id="cal-title">日历</div></div>
       <div class="cal-controls">
         <button class="cal-btn" id="cal-prev-year">‹ 年</button>
         <select id="cal-year-select"></select>
@@ -615,6 +713,17 @@
     </div>
   </div>
 
+  <div class="confirm-overlay" id="confirm-overlay">
+    <div class="confirm-card">
+      <h3>确认重置？</h3>
+      <p>将清空你添加的网址、自定义背景与音乐，并恢复默认透明度、音量、主题和初始背景/音乐。</p>
+      <div class="confirm-actions">
+        <button class="confirm-btn cancel" id="confirm-cancel">取消</button>
+        <button class="confirm-btn ok" id="confirm-ok">确定重置</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       var root = document.documentElement;
@@ -625,7 +734,7 @@
         welcome.classList.add('hide');
       });
 
-      // ===== 默认站点数据 =====
+      // ===== 默认站点 =====
       var defaultSites = [
         { name: '抖音', url: 'https://www.douyin.com/', icon: 'https://icons.bootstrap.ac.cn/assets/icons/tiktok.svg' },
         { name: 'YouTube', url: 'https://www.youtube.com/', icon: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/youtube/default.svg' },
@@ -643,9 +752,7 @@
       try {
         var savedSites = localStorage.getItem('sites');
         sites = savedSites ? JSON.parse(savedSites) : defaultSites.slice();
-      } catch (e) {
-        sites = defaultSites.slice();
-      }
+      } catch (e) { sites = defaultSites.slice(); }
 
       function saveSites() {
         try { localStorage.setItem('sites', JSON.stringify(sites)); } catch (e) {}
@@ -654,22 +761,19 @@
       function getHost(url) {
         try { return new URL(url).hostname; } catch (e) { return ''; }
       }
-
       function getAutoIcon(url) {
         var host = getHost(url);
         if (!host) return '';
         return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64';
       }
-
       function makeFallback(name, url) {
         var text = (name || getHost(url) || '?').trim().charAt(0).toUpperCase();
         var colors = ['#4ca97a', '#4d6bfe', '#e06c75', '#d19a66', '#61afef', '#c678dd', '#56b6c2'];
         var hash = 0;
         for (var i = 0; i < (name + url).length; i++) hash = (hash * 31 + (name + url).charCodeAt(i)) >>> 0;
-        var color = colors[hash % colors.length];
         var div = document.createElement('div');
         div.className = 'logo-fallback';
-        div.style.background = color;
+        div.style.background = colors[hash % colors.length];
         div.textContent = text;
         return div;
       }
@@ -720,11 +824,9 @@
           nameSpan.className = 'name';
           nameSpan.textContent = site.name;
           card.appendChild(nameSpan);
-
           grid.appendChild(card);
         });
 
-        // 末尾添加“添加网站”卡片
         var addCard = document.createElement('button');
         addCard.type = 'button';
         addCard.className = 'card add-card';
@@ -779,7 +881,7 @@
         try { localStorage.setItem('volume', this.value); } catch (e) {}
       });
 
-      // ===== 面板互斥 =====
+      // ===== 面板切换 =====
       var settingsPanel = document.getElementById('settings-panel');
       var settingsToggle = document.getElementById('settings-toggle');
 
@@ -790,23 +892,11 @@
         panel.classList.toggle('show');
       }
 
-      alphaToggle.addEventListener('click', function (e) {
-        e.stopPropagation();
-        openPanel(alphaPanel, alphaToggle);
-      });
-      volumeToggle.addEventListener('click', function (e) {
-        e.stopPropagation();
-        openPanel(volumePanel, volumeToggle);
-      });
-      settingsToggle.addEventListener('click', function (e) {
-        e.stopPropagation();
-        openPanel(settingsPanel, settingsToggle);
-      });
+      alphaToggle.addEventListener('click', function (e) { e.stopPropagation(); openPanel(alphaPanel, alphaToggle); });
+      volumeToggle.addEventListener('click', function (e) { e.stopPropagation(); openPanel(volumePanel, volumeToggle); });
+      settingsToggle.addEventListener('click', function (e) { e.stopPropagation(); openPanel(settingsPanel, settingsToggle); });
 
       document.addEventListener('click', function (e) {
-        [alphaPanel, volumePanel, settingsPanel].forEach(function (panel) {
-          if (!panel.contains(e.target) && !panel.previousElementSibling) return;
-        });
         if (!alphaPanel.contains(e.target) && !alphaToggle.contains(e.target)) alphaPanel.classList.remove('show');
         if (!volumePanel.contains(e.target) && !volumeToggle.contains(e.target)) volumePanel.classList.remove('show');
         if (!settingsPanel.contains(e.target) && !settingsToggle.contains(e.target)) settingsPanel.classList.remove('show');
@@ -823,112 +913,245 @@
         if (!url) return;
         if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
         if (!name) name = getHost(url) || '新网站';
-        var icon = getAutoIcon(url);
-        sites.push({ name: name, url: url, icon: icon });
+        sites.push({ name: name, url: url, icon: getAutoIcon(url) });
         saveSites();
         renderSites();
         addName.value = '';
         addUrl.value = '';
-        settingsPanel.classList.remove('show');
       });
 
-      // ===== 自定义背景 =====
+      // ===== 背景：写死多个本地默认背景 =====
+      var defaultBgAssets = [
+        { id: 'bg_local_1', name: '默认背景 1', src: 'bg1.jpg' },
+        { id: 'bg_local_2', name: '默认背景 2', src: 'bg2.jpg' },
+        { id: 'bg_local_3', name: '默认背景 3', src: 'bg3.jpg' },
+        { id: 'bg_local_4', name: '默认背景 4', src: 'bg4.jpg' }
+      ];
+
       var bgUrl = document.getElementById('bg-url');
       var bgFile = document.getElementById('bg-file');
       var applyBgBtn = document.getElementById('apply-bg-btn');
-      var resetBgBtn = document.getElementById('reset-bg-btn');
-      var defaultBgPortrait = "https://upload-bbs.miyoushe.com/upload/2023/11/11/352386279/027ad232383fb3b52b4ba7b04f96a7fe_7031467220802069624.jpg?x-oss-process=image/resize,s_600/quality,q_80/auto-orient,0/interlace,1/format,jpg";
-      var defaultBgLandscape = "https://upload-bbs.miyoushe.com/upload/2025/09/30/162891450/f71f30e005011ea1cd4b2022f5433214_3652339814097738185.jpg";
+      var bgList = document.getElementById('bg-list');
 
-      function applyCustomBg(url) {
-        if (!url) return;
-        // 用内联样式覆盖横竖屏默认背景
-        document.body.style.backgroundImage = 'url("' + url + '")';
-        try { localStorage.setItem('customBg', url); } catch (e) {}
+      var bgAssets = [];
+      var currentBgId = defaultBgAssets[0].id;
+      try {
+        var savedBgAssets = localStorage.getItem('bgAssets');
+        var savedCurrentBgId = localStorage.getItem('currentBgId');
+        if (savedBgAssets) bgAssets = JSON.parse(savedBgAssets);
+        else bgAssets = defaultBgAssets.slice();
+        if (savedCurrentBgId) currentBgId = savedCurrentBgId;
+      } catch (e) {
+        bgAssets = defaultBgAssets.slice();
       }
 
-      function resetBg() {
-        document.body.style.backgroundImage = '';
-        try { localStorage.removeItem('customBg'); } catch (e) {}
+      function saveBgAssets() {
+        try {
+          localStorage.setItem('bgAssets', JSON.stringify(bgAssets));
+          localStorage.setItem('currentBgId', currentBgId);
+        } catch (e) {}
+      }
+
+      function applyBackgroundById(id) {
+        currentBgId = id;
+        var found = bgAssets.find(function (a) { return a.id === id; });
+        if (found) {
+          document.body.style.backgroundImage = 'url("' + found.src + '")';
+        } else {
+          document.body.style.backgroundImage = '';
+        }
+        saveBgAssets();
+        renderBgList();
+      }
+
+      function renderBgList() {
+        bgList.innerHTML = '';
+        bgAssets.forEach(function (asset) {
+          var item = document.createElement('div');
+          item.className = 'asset-item' + (currentBgId === asset.id ? ' active' : '');
+          var nm = document.createElement('span');
+          nm.className = 'asset-name';
+          nm.textContent = asset.name;
+          item.appendChild(nm);
+
+          var del = document.createElement('button');
+          del.className = 'asset-del';
+          del.textContent = '×';
+          del.title = '删除该背景';
+          del.addEventListener('click', function (e) {
+            e.stopPropagation();
+            bgAssets = bgAssets.filter(function (a) { return a.id !== asset.id; });
+            if (currentBgId === asset.id) {
+              if (bgAssets.length) applyBackgroundById(bgAssets[0].id);
+              else { currentBgId = ''; document.body.style.backgroundImage = ''; saveBgAssets(); renderBgList(); }
+            } else {
+              saveBgAssets(); renderBgList();
+            }
+          });
+          item.appendChild(del);
+
+          item.addEventListener('click', function () { applyBackgroundById(asset.id); });
+          bgList.appendChild(item);
+        });
+      }
+
+      function addBgAsset(src, name) {
+        if (!src) return;
+        var id = 'bg_' + Date.now();
+        bgAssets.push({ id: id, src: src, name: name || ('背景 ' + (bgAssets.length + 1)) });
+        applyBackgroundById(id);
       }
 
       applyBgBtn.addEventListener('click', function () {
         var u = bgUrl.value.trim();
         if (u) {
-          applyCustomBg(u);
+          addBgAsset(u, '网络图片');
+          bgUrl.value = '';
         } else if (bgFile.files && bgFile.files[0]) {
+          var file = bgFile.files[0];
           var reader = new FileReader();
-          reader.onload = function (ev) {
-            applyCustomBg(ev.target.result);
-          };
-          reader.readAsDataURL(bgFile.files[0]);
+          reader.onload = function (ev) { addBgAsset(ev.target.result, file.name); bgFile.value = ''; };
+          reader.readAsDataURL(file);
         }
       });
 
       bgFile.addEventListener('change', function () {
         if (this.files && this.files[0]) {
+          var file = this.files[0];
           var reader = new FileReader();
-          reader.onload = function (ev) {
-            applyCustomBg(ev.target.result);
-          };
-          reader.readAsDataURL(this.files[0]);
+          reader.onload = function (ev) { addBgAsset(ev.target.result, file.name); bgFile.value = ''; };
+          reader.readAsDataURL(file);
         }
       });
 
-      resetBgBtn.addEventListener('click', resetBg);
+      // ===== 音乐：写死多个本地默认音乐 =====
+      var defaultMusicAssets = [
+        { id: 'music_local_1', name: '默认音乐 1（樱花泪）', src: 'music1.mp3' },
+        { id: 'music_local_2', name: '默认音乐 2', src: 'music2.mp3' },
+        { id: 'music_local_3', name: '默认音乐 3', src: 'music3.mp3' }
+      ];
 
-      try {
-        var savedBg = localStorage.getItem('customBg');
-        if (savedBg) document.body.style.backgroundImage = 'url("' + savedBg + '")';
-      } catch (e) {}
-
-      // ===== 自定义音乐 =====
       var musicUrl = document.getElementById('music-url');
       var musicFile = document.getElementById('music-file');
       var applyMusicBtn = document.getElementById('apply-music-btn');
+      var musicList = document.getElementById('music-list');
 
-      function applyMusic(src) {
-        audio.src = src;
+      var musicAssets = [];
+      var currentMusicId = defaultMusicAssets[0].id;
+      try {
+        var savedMusicAssets = localStorage.getItem('musicAssets');
+        var savedCurrentMusicId = localStorage.getItem('currentMusicId');
+        if (savedMusicAssets) musicAssets = JSON.parse(savedMusicAssets);
+        else musicAssets = defaultMusicAssets.slice();
+        if (savedCurrentMusicId) currentMusicId = savedCurrentMusicId;
+      } catch (e) {
+        musicAssets = defaultMusicAssets.slice();
+      }
+
+      function saveMusicAssets() {
+        try {
+          localStorage.setItem('musicAssets', JSON.stringify(musicAssets));
+          localStorage.setItem('currentMusicId', currentMusicId);
+        } catch (e) {}
+      }
+
+      function applyMusicById(id) {
+        currentMusicId = id;
+        var found = musicAssets.find(function (a) { return a.id === id; });
+        if (found) audio.src = found.src;
+        else audio.src = 'music1.mp3';
         audio.load();
-        audio.play().then(function () {
-          btn.title = '背景音乐播放中（点击暂停）';
-        }).catch(function () {});
-        try { localStorage.setItem('customMusic', src); } catch (e) {}
+        audio.play().then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
+        saveMusicAssets();
+        renderMusicList();
+      }
+
+      function renderMusicList() {
+        musicList.innerHTML = '';
+        musicAssets.forEach(function (asset) {
+          var item = document.createElement('div');
+          item.className = 'asset-item' + (currentMusicId === asset.id ? ' active' : '');
+          var nm = document.createElement('span');
+          nm.className = 'asset-name';
+          nm.textContent = asset.name;
+          item.appendChild(nm);
+
+          var del = document.createElement('button');
+          del.className = 'asset-del';
+          del.textContent = '×';
+          del.title = '删除该音乐';
+          del.addEventListener('click', function (e) {
+            e.stopPropagation();
+            musicAssets = musicAssets.filter(function (a) { return a.id !== asset.id; });
+            if (currentMusicId === asset.id) {
+              if (musicAssets.length) applyMusicById(musicAssets[0].id);
+              else { currentMusicId = ''; audio.pause(); audio.removeAttribute('src'); saveMusicAssets(); renderMusicList(); }
+            } else {
+              saveMusicAssets(); renderMusicList();
+            }
+          });
+          item.appendChild(del);
+
+          item.addEventListener('click', function () { applyMusicById(asset.id); });
+          musicList.appendChild(item);
+        });
+      }
+
+      function addMusicAsset(src, name) {
+        if (!src) return;
+        var id = 'music_' + Date.now();
+        musicAssets.push({ id: id, src: src, name: name || ('音乐 ' + (musicAssets.length + 1)) });
+        applyMusicById(id);
       }
 
       applyMusicBtn.addEventListener('click', function () {
         var u = musicUrl.value.trim();
-        if (u) applyMusic(u);
+        if (u) {
+          addMusicAsset(u, '网络音乐');
+          musicUrl.value = '';
+        } else if (musicFile.files && musicFile.files[0]) {
+          var file = musicFile.files[0];
+          var reader = new FileReader();
+          reader.onload = function (ev) { addMusicAsset(ev.target.result, file.name); musicFile.value = ''; };
+          reader.readAsDataURL(file);
+        }
       });
 
       musicFile.addEventListener('change', function () {
         if (this.files && this.files[0]) {
+          var file = this.files[0];
           var reader = new FileReader();
-          reader.onload = function (ev) {
-            applyMusic(ev.target.result);
-          };
-          reader.readAsDataURL(this.files[0]);
+          reader.onload = function (ev) { addMusicAsset(ev.target.result, file.name); musicFile.value = ''; };
+          reader.readAsDataURL(file);
         }
       });
 
-      try {
-        var savedMusic = localStorage.getItem('customMusic');
-        if (savedMusic) audio.src = savedMusic;
-        else audio.src = 'sakura.mp3';
-      } catch (e) {
-        audio.src = 'sakura.mp3';
+      // 初始化背景与音乐
+      renderBgList();
+      if (currentBgId) {
+        var initialBg = bgAssets.find(function (a) { return a.id === currentBgId; });
+        if (initialBg) document.body.style.backgroundImage = 'url("' + initialBg.src + '")';
+        else if (bgAssets.length) {
+          currentBgId = bgAssets[0].id;
+          document.body.style.backgroundImage = 'url("' + bgAssets[0].src + '")';
+        }
+      }
+
+      renderMusicList();
+      if (currentMusicId) {
+        var initialMusic = musicAssets.find(function (a) { return a.id === currentMusicId; });
+        if (initialMusic) audio.src = initialMusic.src;
+        else if (musicAssets.length) {
+          currentMusicId = musicAssets[0].id;
+          audio.src = musicAssets[0].src;
+        }
       }
 
       // ===== 主题 =====
       var themeBtn = document.getElementById('theme-toggle');
       function applyTheme(theme) {
-        if (theme === 'dark') {
-          root.setAttribute('data-theme', 'dark');
-          themeBtn.title = '切换到浅色';
-        } else {
-          root.removeAttribute('data-theme');
-          themeBtn.title = '切换到深色';
-        }
+        if (theme === 'dark') { root.setAttribute('data-theme', 'dark'); themeBtn.title = '切换到浅色'; }
+        else { root.removeAttribute('data-theme'); themeBtn.title = '切换到深色'; }
       }
       var savedTheme = 'light';
       try { savedTheme = localStorage.getItem('theme') || 'light'; } catch (e) {}
@@ -938,6 +1161,67 @@
         var next = isDark ? 'light' : 'dark';
         applyTheme(next);
         try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+
+      // ===== 一键重置（带确认框） =====
+      var resetAllBtn = document.getElementById('reset-all-btn');
+      var confirmOverlay = document.getElementById('confirm-overlay');
+      var confirmCancel = document.getElementById('confirm-cancel');
+      var confirmOk = document.getElementById('confirm-ok');
+
+      resetAllBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        confirmOverlay.classList.add('show');
+      });
+
+      confirmCancel.addEventListener('click', function () {
+        confirmOverlay.classList.remove('show');
+      });
+
+      confirmOverlay.addEventListener('click', function (e) {
+        if (e.target === confirmOverlay) confirmOverlay.classList.remove('show');
+      });
+
+      confirmOk.addEventListener('click', function () {
+        try {
+          localStorage.removeItem('sites');
+          localStorage.removeItem('bgAssets');
+          localStorage.removeItem('currentBgId');
+          localStorage.removeItem('musicAssets');
+          localStorage.removeItem('currentMusicId');
+          localStorage.removeItem('alpha');
+          localStorage.removeItem('volume');
+          localStorage.removeItem('theme');
+        } catch (err) {}
+
+        sites = defaultSites.slice();
+        renderSites();
+
+        bgAssets = defaultBgAssets.slice();
+        currentBgId = defaultBgAssets[0].id;
+        document.body.style.backgroundImage = 'url("' + defaultBgAssets[0].src + '")';
+        renderBgList();
+
+        musicAssets = defaultMusicAssets.slice();
+        currentMusicId = defaultMusicAssets[0].id;
+        audio.src = defaultMusicAssets[0].src;
+        audio.load();
+        audio.play().catch(function () {});
+        renderMusicList();
+
+        applyAlpha(55);
+        applyVolume(50);
+        applyTheme('light');
+
+        bgUrl.value = '';
+        musicUrl.value = '';
+        bgFile.value = '';
+        musicFile.value = '';
+        addName.value = '';
+        addUrl.value = '';
+
+        settingsPanel.classList.remove('show');
+        confirmOverlay.classList.remove('show');
       });
 
       // ===== 农历 =====
@@ -978,10 +1262,7 @@
         for (var i = 0x8000; i > 0x8; i >>= 1) sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0;
         return sum + leapDays(y);
       }
-      function leapDays(y) {
-        if (leapMonth(y)) return (LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29;
-        return 0;
-      }
+      function leapDays(y) { if (leapMonth(y)) return (LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29; return 0; }
       function leapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }
       function monthDays(y, m) { return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
 
@@ -991,10 +1272,7 @@
         var objDate = new Date(y, m - 1, d);
         var offset = Math.floor((objDate - baseDate) / 86400000);
         var i, temp = 0;
-        for (i = 1900; i < 2101 && offset > 0; i++) {
-          temp = lunarYearDays(i);
-          offset -= temp;
-        }
+        for (i = 1900; i < 2101 && offset > 0; i++) { temp = lunarYearDays(i); offset -= temp; }
         if (offset < 0) { offset += temp; i--; }
         var year = i;
         var leap = leapMonth(i);
@@ -1003,9 +1281,7 @@
         for (month = 1; month < 13 && offset > 0; month++) {
           if (leap > 0 && month === (leap + 1) && !isLeap) {
             month--; isLeap = true; temp = leapDays(year);
-          } else {
-            temp = monthDays(year, month);
-          }
+          } else temp = monthDays(year, month);
           if (isLeap && month === (leap + 1)) isLeap = false;
           offset -= temp;
         }
@@ -1015,8 +1291,7 @@
         }
         if (offset < 0) { offset += temp; month--; }
         var day = offset + 1;
-        var idx = (year - 4) % 60;
-        if (idx < 0) idx += 60;
+        var idx = (year - 4) % 60; if (idx < 0) idx += 60;
         return {
           lYear: year, lMonth: month, lDay: day, isLeap: isLeap,
           gzYear: gzNames[idx % 10] + zhiNames[idx % 12],
@@ -1038,9 +1313,7 @@
       function fetchWithTimeout(url, timeout) {
         return new Promise(function (resolve, reject) {
           var controller = new AbortController();
-          var timer = setTimeout(function () {
-            controller.abort(); reject(new Error('timeout'));
-          }, timeout);
+          var timer = setTimeout(function () { controller.abort(); reject(new Error('timeout')); }, timeout);
           fetch(url, { signal: controller.signal, cache: 'no-store' })
             .then(function (res) {
               clearTimeout(timer);
@@ -1087,9 +1360,7 @@
         try {
           var lunar = solarToLunar(y, mo, d);
           lunarEl.textContent = '农历 ' + getLunarCn(lunar);
-        } catch (e) {
-          lunarEl.textContent = '农历获取失败';
-        }
+        } catch (e) { lunarEl.textContent = '农历获取失败'; }
       }
 
       updateClock();
@@ -1111,10 +1382,8 @@
 
       var today = nowCorrected();
       var baseYear = today.getFullYear();
-      var minYear = baseYear - 10;
-      var maxYear = baseYear + 10;
-      var viewYear = baseYear;
-      var viewMonth = today.getMonth() + 1;
+      var minYear = baseYear - 10, maxYear = baseYear + 10;
+      var viewYear = baseYear, viewMonth = today.getMonth() + 1;
 
       function buildYearOptions() {
         calYearSelect.innerHTML = '';
@@ -1156,9 +1425,7 @@
             cellM = m + 1;
             if (cellM > 12) { cellM = 1; cellY = y + 1; }
             cell.classList.add('other');
-          } else {
-            dayNum = i - firstDay + 1;
-          }
+          } else dayNum = i - firstDay + 1;
 
           if (cellY === today.getFullYear() && cellM === today.getMonth() + 1 && dayNum === today.getDate()) {
             cell.classList.add('today');
@@ -1193,13 +1460,8 @@
       }
       function closeCalendar() { calOverlay.classList.remove('show'); }
 
-      timePanel.addEventListener('click', function (e) {
-        e.stopPropagation();
-        openCalendar();
-      });
-      calOverlay.addEventListener('click', function (e) {
-        if (e.target === calOverlay) closeCalendar();
-      });
+      timePanel.addEventListener('click', function (e) { e.stopPropagation(); openCalendar(); });
+      calOverlay.addEventListener('click', function (e) { if (e.target === calOverlay) closeCalendar(); });
       calClose.addEventListener('click', closeCalendar);
       calYearSelect.addEventListener('change', function () { renderCalendar(Number(this.value), viewMonth); });
       calMonthSelect.addEventListener('change', function () { renderCalendar(viewYear, Number(this.value)); });
@@ -1210,7 +1472,7 @@
         renderCalendar(today.getFullYear(), today.getMonth() + 1);
       });
 
-      // ===== 背景音乐自动播放 =====
+      // ===== 自动播放 =====
       function tryAutoPlay() {
         var p = audio.play();
         if (p && p.catch) {
@@ -1243,7 +1505,6 @@
         }
       });
 
-      // 初始化渲染网站
       renderSites();
     })();
   </script>
