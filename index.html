@@ -8,7 +8,8 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      --alpha: 0.55;
+      /* 模块透明度已拉至最低 */
+      --alpha: 0.02;
       --text-main: #2b3a20;
       --text-sub: #4a5d3a;
       --text-date: #3d4f2e;
@@ -312,9 +313,8 @@
     }
     .slider-panel.show { display: block; }
 
-    .alpha-panel { bottom: 132px; }
-    .volume-panel { bottom: 188px; }
-    .settings-panel { bottom: 244px; }
+    .volume-panel { bottom: 132px; }
+    .settings-panel { bottom: 188px; }
 
     .panel-title {
       display: flex;
@@ -492,6 +492,26 @@
     .confirm-btn.cancel { background: rgba(111,211,160,.22); color: inherit; }
     .confirm-btn.ok { background: #e06c75; color: #fff; }
 
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%) translateY(12px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(20, 28, 16, .85);
+      color: #f0f4ff;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+      z-index: 200;
+      max-width: 86vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
     @media (orientation: portrait) {
       body {
         background-position: center top;
@@ -548,7 +568,7 @@
         left: 0; right: 0; bottom: 0;
         padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
         flex-direction: row; justify-content: center; align-items: center;
-        gap: 12px; background: var(--panel-bg);
+        gap: 14px; background: var(--panel-bg);
         box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
       }
       .fab { width: 46px; height: 46px; }
@@ -558,7 +578,7 @@
         bottom: calc(72px + env(safe-area-inset-bottom));
         max-height: 56vh; border-radius: 16px;
       }
-      .alpha-panel, .volume-panel, .settings-panel {
+      .volume-panel, .settings-panel {
         bottom: calc(72px + env(safe-area-inset-bottom));
       }
 
@@ -573,6 +593,7 @@
       .cal-day .lunar-mini { font-size: 8px; }
 
       .confirm-card { padding: 18px 16px 14px; }
+      .toast { bottom: 78px; }
     }
 
     @media (max-width: 360px) {
@@ -591,8 +612,8 @@
       <ul>
         <li>常用平台导航：点击卡片直达；支持添加/删除网址，添加时自动生成图标。</li>
         <li>时间与农历：自动对时，显示公历、星期与农历；点击可查看前后十年日历。</li>
-        <li>按钮区：自定义设置、音量、透明度、主题切换、音乐开关。</li>
-        <li>默认内置多张本地背景（bg1~bg4.jpg）与多首本地音乐（music1~music3.mp3），可在自定义设置中自由切换，上传的项也会记住。</li>
+        <li>按钮区：自定义设置、音量、主题切换、音乐开关。</li>
+        <li>默认内置多张本地背景（bg1~bg4.jpg）与多首本地音乐（music1~music3.mp3），可在自定义设置中自由切换，上传项会持久保存。</li>
       </ul>
       <div class="welcome-hint">点击任意位置进入</div>
     </div>
@@ -620,11 +641,6 @@
   <div class="slider-panel volume-panel" id="volume-panel" aria-label="音量调节">
     <div class="panel-title"><span>音量</span><span id="volume-val">50%</span></div>
     <input type="range" id="volume-range" min="0" max="100" value="50" />
-  </div>
-
-  <div class="slider-panel alpha-panel" id="alpha-panel" aria-label="模块透明度调节">
-    <div class="panel-title"><span>模块透明度</span><span id="alpha-val">55%</span></div>
-    <input type="range" id="alpha-range" min="0" max="100" value="55" />
   </div>
 
   <div class="slider-panel settings-panel" id="settings-panel" aria-label="自定义设置">
@@ -663,13 +679,6 @@
         <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
         <path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         <path d="M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    </button>
-
-    <button id="alpha-toggle" class="fab" title="调节模块透明度" aria-label="调节模块透明度">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
-        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>
       </svg>
     </button>
 
@@ -716,7 +725,7 @@
   <div class="confirm-overlay" id="confirm-overlay">
     <div class="confirm-card">
       <h3>确认重置？</h3>
-      <p>将清空你添加的网址、自定义背景与音乐，并恢复默认透明度、音量、主题和初始背景/音乐。</p>
+      <p>将清空你添加的网址、自定义背景与音乐，并恢复默认音量、主题和初始背景/音乐。</p>
       <div class="confirm-actions">
         <button class="confirm-btn cancel" id="confirm-cancel">取消</button>
         <button class="confirm-btn ok" id="confirm-ok">确定重置</button>
@@ -724,15 +733,99 @@
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
     (function () {
+      'use strict';
+
       var root = document.documentElement;
       var welcome = document.getElementById('welcome');
       var grid = document.getElementById('grid');
+      var toastEl = document.getElementById('toast');
+      var toastTimer = null;
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+      }
 
       welcome.addEventListener('click', function () {
         welcome.classList.add('hide');
       });
+
+      // ===== IndexedDB =====
+      var dbPromise = null;
+      function openDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise(function (resolve, reject) {
+          if (!('indexedDB' in window)) return reject(new Error('no indexedDB'));
+          var req = indexedDB.open('navAppDB', 1);
+          req.onupgradeneeded = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets', { keyPath: 'id' });
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error); };
+        });
+        return dbPromise;
+      }
+
+      function idbPut(rec) {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction('assets', 'readwrite');
+            tx.objectStore('assets').put(rec);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        });
+      }
+
+      function idbGet(id) {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction('assets', 'readonly');
+            var req = tx.objectStore('assets').get(id);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      }
+
+      function idbDelete(id) {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction('assets', 'readwrite');
+            tx.objectStore('assets').delete(id);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        });
+      }
+
+      function idbClear() {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction('assets', 'readwrite');
+            tx.objectStore('assets').clear();
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        });
+      }
+
+      var objectUrls = [];
+      function toDisplaySrc(src) {
+        if (src && src.blob) {
+          var url = URL.createObjectURL(src.blob);
+          objectUrls.push(url);
+          return url;
+        }
+        return src;
+      }
 
       // ===== 默认站点 =====
       var defaultSites = [
@@ -760,6 +853,12 @@
 
       function getHost(url) {
         try { return new URL(url).hostname; } catch (e) { return ''; }
+      }
+      function normalizeUrl(url) {
+        var u = (url || '').trim();
+        if (!u) return '';
+        if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+        return u;
       }
       function getAutoIcon(url) {
         var host = getHost(url);
@@ -798,6 +897,7 @@
             sites.splice(index, 1);
             saveSites();
             renderSites();
+            toast('已删除网站');
           });
           card.appendChild(del);
 
@@ -833,31 +933,11 @@
         addCard.innerHTML = '<span class="plus">＋</span><span class="name">添加网站</span>';
         addCard.addEventListener('click', function (e) {
           e.stopPropagation();
-          openPanel(settingsPanel, settingsToggle);
+          openPanel(settingsPanel);
           document.getElementById('add-name').focus();
         });
         grid.appendChild(addCard);
       }
-
-      // ===== 透明度 =====
-      var alphaPanel = document.getElementById('alpha-panel');
-      var alphaRange = document.getElementById('alpha-range');
-      var alphaVal = document.getElementById('alpha-val');
-      var alphaToggle = document.getElementById('alpha-toggle');
-
-      function applyAlpha(percent) {
-        var p = Math.max(0, Math.min(100, Number(percent)));
-        root.style.setProperty('--alpha', (p / 100).toFixed(2));
-        alphaRange.value = p;
-        alphaVal.textContent = p + '%';
-      }
-      var savedAlpha = 55;
-      try { var s = localStorage.getItem('alpha'); if (s !== null) savedAlpha = Number(s); } catch (e) {}
-      applyAlpha(savedAlpha);
-      alphaRange.addEventListener('input', function () {
-        applyAlpha(this.value);
-        try { localStorage.setItem('alpha', this.value); } catch (e) {}
-      });
 
       // ===== 音量 =====
       var audio = document.getElementById('bgm');
@@ -885,19 +965,17 @@
       var settingsPanel = document.getElementById('settings-panel');
       var settingsToggle = document.getElementById('settings-toggle');
 
-      function openPanel(panel, toggle) {
-        [alphaPanel, volumePanel, settingsPanel].forEach(function (p) {
+      function openPanel(panel) {
+        [volumePanel, settingsPanel].forEach(function (p) {
           if (p !== panel) p.classList.remove('show');
         });
         panel.classList.toggle('show');
       }
 
-      alphaToggle.addEventListener('click', function (e) { e.stopPropagation(); openPanel(alphaPanel, alphaToggle); });
-      volumeToggle.addEventListener('click', function (e) { e.stopPropagation(); openPanel(volumePanel, volumeToggle); });
-      settingsToggle.addEventListener('click', function (e) { e.stopPropagation(); openPanel(settingsPanel, settingsToggle); });
+      volumeToggle.addEventListener('click', function (e) { e.stopPropagation(); openPanel(volumePanel); });
+      settingsToggle.addEventListener('click', function (e) { e.stopPropagation(); openPanel(settingsPanel); });
 
       document.addEventListener('click', function (e) {
-        if (!alphaPanel.contains(e.target) && !alphaToggle.contains(e.target)) alphaPanel.classList.remove('show');
         if (!volumePanel.contains(e.target) && !volumeToggle.contains(e.target)) volumePanel.classList.remove('show');
         if (!settingsPanel.contains(e.target) && !settingsToggle.contains(e.target)) settingsPanel.classList.remove('show');
       });
@@ -909,18 +987,19 @@
 
       addSiteBtn.addEventListener('click', function () {
         var name = addName.value.trim();
-        var url = addUrl.value.trim();
-        if (!url) return;
-        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        var url = normalizeUrl(addUrl.value);
+        if (!url) { toast('请输入网址'); return; }
+        if (sites.some(function (s) { return s.url === url; })) { toast('该网址已存在'); return; }
         if (!name) name = getHost(url) || '新网站';
         sites.push({ name: name, url: url, icon: getAutoIcon(url) });
         saveSites();
         renderSites();
         addName.value = '';
         addUrl.value = '';
+        toast('已添加网站');
       });
 
-      // ===== 背景：写死多个本地默认背景 =====
+      // ===== 背景 =====
       var defaultBgAssets = [
         { id: 'bg_local_1', name: '默认背景 1', src: 'bg1.jpg' },
         { id: 'bg_local_2', name: '默认背景 2', src: 'bg2.jpg' },
@@ -956,7 +1035,16 @@
         currentBgId = id;
         var found = bgAssets.find(function (a) { return a.id === id; });
         if (found) {
-          document.body.style.backgroundImage = 'url("' + found.src + '")';
+          if (found.blobId) {
+            idbGet(found.blobId).then(function (rec) {
+              if (rec && rec.blob) {
+                document.body.style.backgroundImage = 'url("' + URL.createObjectURL(rec.blob) + '")';
+              }
+            }).catch(function () {});
+          } else {
+            var src = toDisplaySrc(found.src);
+            document.body.style.backgroundImage = 'url("' + src + '")';
+          }
         } else {
           document.body.style.backgroundImage = '';
         }
@@ -980,6 +1068,7 @@
           del.title = '删除该背景';
           del.addEventListener('click', function (e) {
             e.stopPropagation();
+            if (asset.blobId) idbDelete(asset.blobId).catch(function () {});
             bgAssets = bgAssets.filter(function (a) { return a.id !== asset.id; });
             if (currentBgId === asset.id) {
               if (bgAssets.length) applyBackgroundById(bgAssets[0].id);
@@ -987,6 +1076,7 @@
             } else {
               saveBgAssets(); renderBgList();
             }
+            toast('已删除背景');
           });
           item.appendChild(del);
 
@@ -995,36 +1085,40 @@
         });
       }
 
-      function addBgAsset(src, name) {
-        if (!src) return;
+      function addBgAsset(src, name, blobId) {
         var id = 'bg_' + Date.now();
-        bgAssets.push({ id: id, src: src, name: name || ('背景 ' + (bgAssets.length + 1)) });
+        bgAssets.push({ id: id, src: src, name: name || ('背景 ' + (bgAssets.length + 1)), blobId: blobId || '' });
         applyBackgroundById(id);
+        toast('已添加背景');
       }
 
       applyBgBtn.addEventListener('click', function () {
-        var u = bgUrl.value.trim();
+        var u = normalizeUrl(bgUrl.value);
         if (u) {
           addBgAsset(u, '网络图片');
           bgUrl.value = '';
         } else if (bgFile.files && bgFile.files[0]) {
           var file = bgFile.files[0];
-          var reader = new FileReader();
-          reader.onload = function (ev) { addBgAsset(ev.target.result, file.name); bgFile.value = ''; };
-          reader.readAsDataURL(file);
+          var blobId = 'bg_blob_' + Date.now();
+          idbPut({ id: blobId, blob: file, name: file.name }).catch(function () {});
+          addBgAsset('', file.name, blobId);
+          bgFile.value = '';
+        } else {
+          toast('请填写 URL 或选择图片');
         }
       });
 
       bgFile.addEventListener('change', function () {
         if (this.files && this.files[0]) {
           var file = this.files[0];
-          var reader = new FileReader();
-          reader.onload = function (ev) { addBgAsset(ev.target.result, file.name); bgFile.value = ''; };
-          reader.readAsDataURL(file);
+          var blobId = 'bg_blob_' + Date.now();
+          idbPut({ id: blobId, blob: file, name: file.name }).catch(function () {});
+          addBgAsset('', file.name, blobId);
+          bgFile.value = '';
         }
       });
 
-      // ===== 音乐：写死多个本地默认音乐 =====
+      // ===== 音乐 =====
       var defaultMusicAssets = [
         { id: 'music_local_1', name: '默认音乐 1（樱花泪）', src: 'music1.mp3' },
         { id: 'music_local_2', name: '默认音乐 2', src: 'music2.mp3' },
@@ -1058,10 +1152,23 @@
       function applyMusicById(id) {
         currentMusicId = id;
         var found = musicAssets.find(function (a) { return a.id === id; });
-        if (found) audio.src = found.src;
-        else audio.src = 'music1.mp3';
-        audio.load();
-        audio.play().then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
+        if (found) {
+          if (found.blobId) {
+            idbGet(found.blobId).then(function (rec) {
+              if (rec && rec.blob) {
+                audio.src = URL.createObjectURL(rec.blob);
+                audio.load();
+                audio.play().then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
+              }
+            }).catch(function () {});
+          } else {
+            audio.src = found.src;
+            audio.load();
+            audio.play().then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
+          }
+        } else {
+          audio.pause();
+        }
         saveMusicAssets();
         renderMusicList();
       }
@@ -1082,6 +1189,7 @@
           del.title = '删除该音乐';
           del.addEventListener('click', function (e) {
             e.stopPropagation();
+            if (asset.blobId) idbDelete(asset.blobId).catch(function () {});
             musicAssets = musicAssets.filter(function (a) { return a.id !== asset.id; });
             if (currentMusicId === asset.id) {
               if (musicAssets.length) applyMusicById(musicAssets[0].id);
@@ -1089,6 +1197,7 @@
             } else {
               saveMusicAssets(); renderMusicList();
             }
+            toast('已删除音乐');
           });
           item.appendChild(del);
 
@@ -1097,55 +1206,75 @@
         });
       }
 
-      function addMusicAsset(src, name) {
-        if (!src) return;
+      function addMusicAsset(src, name, blobId) {
         var id = 'music_' + Date.now();
-        musicAssets.push({ id: id, src: src, name: name || ('音乐 ' + (musicAssets.length + 1)) });
+        musicAssets.push({ id: id, src: src, name: name || ('音乐 ' + (musicAssets.length + 1)), blobId: blobId || '' });
         applyMusicById(id);
+        toast('已添加音乐');
       }
 
       applyMusicBtn.addEventListener('click', function () {
-        var u = musicUrl.value.trim();
+        var u = normalizeUrl(musicUrl.value);
         if (u) {
           addMusicAsset(u, '网络音乐');
           musicUrl.value = '';
         } else if (musicFile.files && musicFile.files[0]) {
           var file = musicFile.files[0];
-          var reader = new FileReader();
-          reader.onload = function (ev) { addMusicAsset(ev.target.result, file.name); musicFile.value = ''; };
-          reader.readAsDataURL(file);
+          var blobId = 'music_blob_' + Date.now();
+          idbPut({ id: blobId, blob: file, name: file.name }).catch(function () {});
+          addMusicAsset('', file.name, blobId);
+          musicFile.value = '';
+        } else {
+          toast('请填写 URL 或选择音频');
         }
       });
 
       musicFile.addEventListener('change', function () {
         if (this.files && this.files[0]) {
           var file = this.files[0];
-          var reader = new FileReader();
-          reader.onload = function (ev) { addMusicAsset(ev.target.result, file.name); musicFile.value = ''; };
-          reader.readAsDataURL(file);
+          var blobId = 'music_blob_' + Date.now();
+          idbPut({ id: blobId, blob: file, name: file.name }).catch(function () {});
+          addMusicAsset('', file.name, blobId);
+          musicFile.value = '';
         }
       });
 
-      // 初始化背景与音乐
       renderBgList();
-      if (currentBgId) {
-        var initialBg = bgAssets.find(function (a) { return a.id === currentBgId; });
-        if (initialBg) document.body.style.backgroundImage = 'url("' + initialBg.src + '")';
-        else if (bgAssets.length) {
-          currentBgId = bgAssets[0].id;
-          document.body.style.backgroundImage = 'url("' + bgAssets[0].src + '")';
-        }
-      }
-
       renderMusicList();
-      if (currentMusicId) {
-        var initialMusic = musicAssets.find(function (a) { return a.id === currentMusicId; });
-        if (initialMusic) audio.src = initialMusic.src;
-        else if (musicAssets.length) {
-          currentMusicId = musicAssets[0].id;
-          audio.src = musicAssets[0].src;
+
+      function applyCurrentBgOnLoad() {
+        if (!currentBgId) return;
+        var initialBg = bgAssets.find(function (a) { return a.id === currentBgId; });
+        if (!initialBg) {
+          if (bgAssets.length) { currentBgId = bgAssets[0].id; initialBg = bgAssets[0]; }
+          else return;
+        }
+        if (initialBg.blobId) {
+          idbGet(initialBg.blobId).then(function (rec) {
+            if (rec && rec.blob) document.body.style.backgroundImage = 'url("' + URL.createObjectURL(rec.blob) + '")';
+          }).catch(function () {});
+        } else if (initialBg.src) {
+          document.body.style.backgroundImage = 'url("' + initialBg.src + '")';
         }
       }
+      applyCurrentBgOnLoad();
+
+      function applyCurrentMusicOnLoad() {
+        if (!currentMusicId) return;
+        var initialMusic = musicAssets.find(function (a) { return a.id === currentMusicId; });
+        if (!initialMusic) {
+          if (musicAssets.length) { currentMusicId = musicAssets[0].id; initialMusic = musicAssets[0]; }
+          else return;
+        }
+        if (initialMusic.blobId) {
+          idbGet(initialMusic.blobId).then(function (rec) {
+            if (rec && rec.blob) audio.src = URL.createObjectURL(rec.blob);
+          }).catch(function () {});
+        } else if (initialMusic.src) {
+          audio.src = initialMusic.src;
+        }
+      }
+      applyCurrentMusicOnLoad();
 
       // ===== 主题 =====
       var themeBtn = document.getElementById('theme-toggle');
@@ -1163,7 +1292,7 @@
         try { localStorage.setItem('theme', next); } catch (e) {}
       });
 
-      // ===== 一键重置（带确认框） =====
+      // ===== 一键重置 =====
       var resetAllBtn = document.getElementById('reset-all-btn');
       var confirmOverlay = document.getElementById('confirm-overlay');
       var confirmCancel = document.getElementById('confirm-cancel');
@@ -1184,15 +1313,12 @@
 
       confirmOk.addEventListener('click', function () {
         try {
-          localStorage.removeItem('sites');
-          localStorage.removeItem('bgAssets');
-          localStorage.removeItem('currentBgId');
-          localStorage.removeItem('musicAssets');
-          localStorage.removeItem('currentMusicId');
-          localStorage.removeItem('alpha');
-          localStorage.removeItem('volume');
-          localStorage.removeItem('theme');
+          ['sites','bgAssets','currentBgId','musicAssets','currentMusicId','alpha','volume','theme'].forEach(function (k) {
+            localStorage.removeItem(k);
+          });
         } catch (err) {}
+
+        idbClear().catch(function () {});
 
         sites = defaultSites.slice();
         renderSites();
@@ -1209,7 +1335,6 @@
         audio.play().catch(function () {});
         renderMusicList();
 
-        applyAlpha(55);
         applyVolume(50);
         applyTheme('light');
 
@@ -1222,6 +1347,7 @@
 
         settingsPanel.classList.remove('show');
         confirmOverlay.classList.remove('show');
+        toast('已重置为默认设置');
       });
 
       // ===== 农历 =====
@@ -1472,6 +1598,14 @@
         renderCalendar(today.getFullYear(), today.getMonth() + 1);
       });
 
+      // ===== Esc 关闭 =====
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        [volumePanel, settingsPanel].forEach(function (p) { p.classList.remove('show'); });
+        calOverlay.classList.remove('show');
+        confirmOverlay.classList.remove('show');
+      });
+
       // ===== 自动播放 =====
       function tryAutoPlay() {
         var p = audio.play();
@@ -1506,6 +1640,10 @@
       });
 
       renderSites();
+
+      window.addEventListener('unload', function () {
+        objectUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+      });
     })();
   </script>
 </body>
