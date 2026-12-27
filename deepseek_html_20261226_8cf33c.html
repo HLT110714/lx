@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>积极向上，逐光而行</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --alpha: 0.55;
+      --text-main: #2b3a20;
+      --text-sub: #4a5d3a;
+      --text-date: #3d4f2e;
+      --text-lunar: #6b5a2a;
+      --text-clock: #223018;
+
+      --panel-bg: rgba(255, 255, 255, calc(var(--alpha) * 1));
+      --panel-shadow: 0 8px 28px rgba(60, 80, 40, 0.12);
+
+      --card-bg: rgba(255, 255, 255, calc(var(--alpha) * 1.05));
+      --card-shadow: 0 6px 20px rgba(60, 80, 40, 0.10);
+      --card-hover-bg: rgba(255, 255, 255, calc(var(--alpha) * 1.55));
+
+      --logo-bg: rgba(255, 255, 255, calc(var(--alpha) * 1.4));
+
+      --btn-bg: rgba(255, 255, 255, calc(var(--alpha) * 1));
+      --btn-color: #2b3a20;
+      --btn-hover-bg: rgba(255, 255, 255, calc(var(--alpha) * 1.5));
+
+      --mask-start: rgba(244, 250, 224, calc(var(--alpha) * 1.05));
+      --mask-mid: rgba(244, 250, 224, calc(var(--alpha) * 0.58));
+      --mask-end: rgba(244, 250, 224, 0);
+
+      --logo-shadow: 0 3px 8px rgba(40, 60, 20, 0.28);
+    }
+
+    [data-theme="dark"] {
+      --text-main: #eef5e6;
+      --text-sub: #c7d8b8;
+      --text-date: #d4e3c6;
+      --text-lunar: #f0d98a;
+      --text-clock: #f5fbef;
+
+      --panel-bg: rgba(18, 24, 16, calc(var(--alpha) * 1.1));
+      --panel-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+
+      --card-bg: rgba(18, 24, 16, calc(var(--alpha) * 1.1));
+      --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --card-hover-bg: rgba(34, 44, 30, calc(var(--alpha) * 1.45));
+
+      --logo-bg: rgba(255, 255, 255, calc(var(--alpha) * 0.25));
+
+      --btn-bg: rgba(18, 24, 16, calc(var(--alpha) * 1.1));
+      --btn-color: #eef5e6;
+      --btn-hover-bg: rgba(34, 44, 30, calc(var(--alpha) * 1.5));
+
+      --mask-start: rgba(8, 12, 6, calc(var(--alpha) * 1.3));
+      --mask-mid: rgba(8, 12, 6, calc(var(--alpha) * 0.8));
+      --mask-end: rgba(8, 12, 6, 0.05);
+
+      --logo-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background-image: url("https://upload-bbs.miyoushe.com/upload/2025/09/30/162891450/f71f30e005011ea1cd4b2022f5433214_3652339814097738185.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      background-color: #dce9b8;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 36px 5vw;
+      position: relative;
+      overflow-x: hidden;
+      transition: color .25s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(90deg, var(--mask-start) 0%, var(--mask-mid) 42%, var(--mask-end) 68%);
+      z-index: 0;
+      pointer-events: none;
+      transition: background .2s linear;
+    }
+
+    .container { position: relative; z-index: 1; width: 100%; max-width: 580px; }
+
+    .header { text-align: left; margin-bottom: 20px; }
+    .header h1 {
+      font-size: clamp(26px, 3.6vw, 38px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      transition: color .25s ease;
+    }
+    .header p {
+      font-size: 14px;
+      color: var(--text-sub);
+      letter-spacing: .5px;
+      transition: color .25s ease;
+    }
+
+    .time-panel {
+      width: 100%;
+      margin: 0 0 20px;
+      padding: 16px 22px;
+      border-radius: 18px;
+      background: var(--panel-bg);
+      border: none;
+      box-shadow: var(--panel-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      transition: background .2s linear, box-shadow .25s ease;
+      position: relative;
+      cursor: pointer;
+    }
+    .time-panel:hover { background: var(--card-hover-bg); }
+
+    .clock {
+      font-size: clamp(30px, 4.4vw, 42px);
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-clock);
+      line-height: 1.1;
+      transition: color .25s ease;
+    }
+
+    .date-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14px;
+      color: var(--text-date);
+      letter-spacing: .4px;
+      transition: color .25s ease;
+    }
+    .date-row .lunar { color: var(--text-lunar); transition: color .25s ease; }
+
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 8px 14px;
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--text-main);
+      background: var(--card-bg);
+      border: none;
+      box-shadow: var(--card-shadow);
+      transition: transform .2s ease, background .2s linear, box-shadow .25s ease, color .25s ease;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card:hover, .card:focus-visible {
+      transform: translateY(-4px) scale(1.03);
+      background: var(--card-hover-bg);
+      box-shadow: 0 12px 28px rgba(60, 90, 40, 0.18);
+      outline: none;
+    }
+    .card:active { transform: translateY(-1px) scale(.99); }
+
+    .card .del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,.35);
+      color: #fff;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .card:hover .del-btn { display: flex; }
+
+    .logo-wrap {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: var(--logo-bg);
+      padding: 5px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,.06);
+      transition: background .2s linear;
+    }
+
+    .logo-wrap img,
+    .logo-wrap svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 4px;
+      filter: drop-shadow(var(--logo-shadow));
+      transition: filter .25s ease;
+    }
+
+    .logo-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .name {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      text-align: center;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    .add-card {
+      border: 1px dashed rgba(80, 110, 60, 0.5);
+      background: transparent;
+      box-shadow: none;
+      color: var(--text-sub);
+    }
+    .add-card .plus {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .fab-group {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .fab {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(40, 60, 20, 0.18);
+      transition: transform .2s ease, background .2s linear, color .25s ease;
+      padding: 0;
+      overflow: hidden;
+    }
+    .fab:hover { transform: scale(1.08); background: var(--btn-hover-bg); }
+
+    .fab svg {
+      width: 78%;
+      height: 78%;
+      display: block;
+      filter: drop-shadow(var(--logo-shadow));
+    }
+
+    .fab.theme-toggle svg { width: 84%; height: 84%; }
+
+    .slider-panel {
+      position: fixed;
+      right: 22px;
+      z-index: 21;
+      width: 210px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--panel-bg);
+      border: none;
+      box-shadow: var(--panel-shadow);
+      color: var(--text-main);
+      font-size: 12px;
+      display: none;
+      transition: background .2s linear;
+    }
+    .slider-panel.show { display: block; }
+
+    .alpha-panel { bottom: 132px; }
+    .volume-panel { bottom: 188px; }
+    .settings-panel { bottom: 244px; }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #6fd3a0;
+      cursor: pointer;
+    }
+
+    .settings-panel label {
+      display: block;
+      margin: 6px 0 4px;
+      font-weight: 700;
+    }
+    .settings-panel input[type="text"],
+    .settings-panel input[type="url"] {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255,255,255,.65);
+      color: #24301c;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    [data-theme="dark"] .settings-panel input[type="text"],
+    [data-theme="dark"] .settings-panel input[type="url"] {
+      background: rgba(255,255,255,.12);
+      color: #eef5e6;
+    }
+
+    .panel-btn {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      background: #6fd3a0;
+      color: #163023;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .panel-btn.secondary {
+      background: rgba(111, 211, 160, 0.25);
+      color: inherit;
+      margin-top: 6px;
+    }
+
+    .file-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .file-row input[type="file"] {
+      font-size: 11px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 欢迎遮罩 */
+    .welcome {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; background: rgba(20, 28, 16, 0.58);
+      cursor: pointer; transition: opacity .35s ease, visibility .35s ease;
+    }
+    .welcome.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .welcome-card {
+      width: 100%; max-width: 430px; padding: 26px 28px; border-radius: 20px;
+      background: rgba(255,255,255,.96); color: #24301c;
+      box-shadow: 0 18px 48px rgba(0,0,0,.3); text-align: left;
+    }
+    [data-theme="dark"] .welcome-card { background: rgba(18,24,16,.96); color: #eef5e6; }
+    .welcome-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+    .welcome-card p.lead { font-size: 13px; opacity: .8; margin-bottom: 16px; }
+    .welcome-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; }
+    .welcome-card li::before { content: "· "; font-weight: 800; color: #4ca97a; }
+    .welcome-hint { margin-top: 18px; text-align: center; font-size: 12px; font-weight: 700; color: #4ca97a; }
+
+    /* 日历弹窗 */
+    .calendar-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(10,16,8,.5); display: none;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .calendar-overlay.show { display: flex; }
+    .calendar-panel {
+      width: 100%; max-width: 460px; border-radius: 18px;
+      background: rgba(255,255,255,.98); color: #24301c;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35); padding: 18px 20px 16px;
+    }
+    [data-theme="dark"] .calendar-panel { background: rgba(18,24,16,.98); color: #eef5e6; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cal-title { font-size: 16px; font-weight: 800; }
+    .cal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .cal-controls select, .cal-btn {
+      font-size: 12px; border: none; border-radius: 8px; padding: 6px 10px;
+      background: rgba(111,211,160,.22); color: inherit; cursor: pointer; font-weight: 700;
+    }
+    .cal-btn:hover { background: rgba(111,211,160,.4); }
+    .cal-weekdays {
+      display: grid; grid-template-columns: repeat(7,1fr);
+      text-align: center; font-size: 11px; font-weight: 700; opacity: .7; margin-bottom: 6px;
+    }
+    .cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+    .cal-day {
+      min-height: 54px; border-radius: 10px; padding: 4px 2px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 13px; font-weight: 700; cursor: default;
+    }
+    .cal-day.other { opacity: .28; }
+    .cal-day.today { background: #6fd3a0; color: #163023; box-shadow: 0 0 0 2px rgba(111,211,160,.5); }
+    .cal-day .lunar-mini {
+      font-size: 9px; font-weight: 600; opacity: .75; line-height: 1.1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+    .cal-close {
+      margin-top: 12px; width: 100%; padding: 8px; border-radius: 10px; border: none;
+      background: #6fd3a0; color: #163023; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+
+    @media (orientation: portrait) {
+      body {
+        background-image: url("https://upload-bbs.miyoushe.com/upload/2023/11/11/352386279/027ad232383fb3b52b4ba7b04f96a7fe_7031467220802069624.jpg?x-oss-process=image/resize,s_600/quality,q_80/auto-orient,0/interlace,1/format,jpg");
+        background-position: center top; background-attachment: scroll;
+        justify-content: center; align-items: flex-start; padding: 32px 18px 120px;
+      }
+      body::before { background: linear-gradient(180deg, var(--mask-start) 0%, var(--mask-mid) 55%, var(--mask-start) 100%); }
+      .container { max-width: 620px; }
+      .header, .time-panel { text-align: center; align-items: center; }
+      .date-row { align-items: center; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        justify-content: center; padding: 28px 18px 120px;
+        background-position: 70% center; background-attachment: scroll;
+      }
+      body::before { background: linear-gradient(180deg, var(--mask-start) 0%, var(--mask-mid) 60%, var(--mask-start) 100%); }
+      .container { max-width: 640px; }
+      .header, .time-panel { text-align: center; align-items: center; }
+      .date-row { align-items: center; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    }
+
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .card { padding: 14px 6px 12px; border-radius: 12px; }
+      .logo-wrap { width: 34px; height: 34px; padding: 4px; }
+      .name { font-size: 11.5px; }
+      .fab-group { right: 16px; bottom: 16px; }
+      .fab { width: 42px; height: 42px; }
+      .alpha-panel { right: 16px; bottom: 120px; }
+      .volume-panel { right: 16px; bottom: 174px; }
+      .settings-panel { right: 16px; bottom: 228px; }
+      .calendar-panel { padding: 14px 14px 12px; }
+      .cal-day { min-height: 46px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="welcome" id="welcome">
+    <div class="welcome-card">
+      <h2>欢迎到来</h2>
+      <p class="lead">这里汇集常用平台，一点直达，陪你奔赴每一天。</p>
+      <ul>
+        <li>常用平台导航：点击卡片直达；支持自行添加/删除网址，添加时自动生成图标。</li>
+        <li>时间与农历：自动对时，显示公历、星期与农历；点击可查看前后十年日历。</li>
+        <li>右下角悬浮按钮：音量、透明度、主题切换、音乐开关、自定义设置。</li>
+        <li>可自定义背景图与音乐，所有设置自动保存在本机。</li>
+      </ul>
+      <div class="welcome-hint">点击任意位置进入</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="header">
+      <h1>积极向上，逐光而行</h1>
+      <p>心怀热爱 · 奔赴山海 · 每一天都值得期待</p>
+    </header>
+
+    <section class="time-panel" id="time-panel" aria-label="当前时间与日期（点击查看日历）">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date-row">
+        <span id="solar-date">加载中…</span>
+        <span class="lunar" id="lunar-date">加载中…</span>
+      </div>
+    </section>
+
+    <main class="grid" id="grid" aria-label="常用平台导航"></main>
+  </div>
+
+  <audio id="bgm" loop preload="auto"></audio>
+
+  <div class="slider-panel volume-panel" id="volume-panel" aria-label="音量调节">
+    <div class="panel-title"><span>音量</span><span id="volume-val">50%</span></div>
+    <input type="range" id="volume-range" min="0" max="100" value="50" />
+  </div>
+
+  <div class="slider-panel alpha-panel" id="alpha-panel" aria-label="模块透明度调节">
+    <div class="panel-title"><span>模块透明度</span><span id="alpha-val">55%</span></div>
+    <input type="range" id="alpha-range" min="0" max="100" value="55" />
+  </div>
+
+  <!-- 自定义设置面板 -->
+  <div class="slider-panel settings-panel" id="settings-panel" aria-label="自定义设置">
+    <div class="panel-title"><span>自定义设置</span></div>
+
+    <label for="add-name">添加网址 · 名称</label>
+    <input type="text" id="add-name" placeholder="例如：百度" />
+    <label for="add-url">网址</label>
+    <input type="url" id="add-url" placeholder="https://www.baidu.com" />
+    <button class="panel-btn" id="add-site-btn">添加网站</button>
+
+    <label for="bg-url">自定义背景图片 URL</label>
+    <input type="url" id="bg-url" placeholder="https://...jpg" />
+    <div class="file-row">
+      <input type="file" id="bg-file" accept="image/*" />
+    </div>
+    <button class="panel-btn" id="apply-bg-btn">应用背景</button>
+    <button class="panel-btn secondary" id="reset-bg-btn">恢复默认背景</button>
+
+    <label for="music-url">自定义音乐 URL</label>
+    <input type="url" id="music-url" placeholder="https://...mp3" />
+    <div class="file-row">
+      <input type="file" id="music-file" accept="audio/*" />
+    </div>
+    <button class="panel-btn" id="apply-music-btn">应用音乐</button>
+  </div>
+
+  <div class="fab-group">
+    <button id="settings-toggle" class="fab" title="自定义设置" aria-label="自定义设置">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.4 4a8.4 8.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a8.3 8.3 0 0 0-2.2-1.3L15.4 3h-4l-.3 2.4a8.3 8.3 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a8.4 8.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a8.3 8.3 0 0 0 2.2 1.3l.3 2.4h4l.3-2.4a8.3 8.3 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3z" fill="currentColor"/>
+      </svg>
+    </button>
+
+    <button id="volume-toggle" class="fab" title="调节音量" aria-label="调节音量">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+        <path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <button id="alpha-toggle" class="fab" title="调节模块透明度" aria-label="调节模块透明度">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>
+      </svg>
+    </button>
+
+    <button id="theme-toggle" class="fab theme-toggle" title="切换深色 / 浅色" aria-label="切换深色或浅色主题">
+      <svg viewBox="0 0 100 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="2" y="2" width="96" height="52" rx="26" fill="var(--btn-color)" opacity="0.92"/>
+        <circle cx="74" cy="28" r="21" fill="#ffffff"/>
+      </svg>
+    </button>
+
+    <button id="music-toggle" class="fab" title="背景音乐：樱花泪" aria-label="切换背景音乐">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="46" cy="48" r="34" fill="#6fd3a0"/>
+        <path d="M 30 14 A 42 42 0 1 1 18 58" fill="none" stroke="#22303c" stroke-width="5" stroke-linecap="round"/>
+        <path d="M 28 40 A 18 18 0 0 1 44 26" fill="none" stroke="#22303c" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/>
+        <circle cx="46" cy="48" r="10" fill="none" stroke="#22303c" stroke-width="5"/>
+        <g fill="#22303c">
+          <circle cx="70" cy="76" r="9"/>
+          <rect x="76" y="54" width="6" height="22" rx="2"/>
+          <path d="M 76 54 L 92 58 L 92 66 L 76 62 Z"/>
+        </g>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 日历弹窗 -->
+  <div class="calendar-overlay" id="calendar-overlay">
+    <div class="calendar-panel">
+      <div class="cal-head">
+        <div class="cal-title" id="cal-title">日历</div>
+      </div>
+      <div class="cal-controls">
+        <button class="cal-btn" id="cal-prev-year">‹ 年</button>
+        <select id="cal-year-select"></select>
+        <button class="cal-btn" id="cal-next-year">年 ›</button>
+        <select id="cal-month-select"></select>
+        <button class="cal-btn" id="cal-today">今天</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+      </div>
+      <div class="cal-days" id="cal-days"></div>
+      <button class="cal-close" id="cal-close">关闭</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var welcome = document.getElementById('welcome');
+      var grid = document.getElementById('grid');
+
+      welcome.addEventListener('click', function () {
+        welcome.classList.add('hide');
+      });
+
+      // ===== 默认站点数据 =====
+      var defaultSites = [
+        { name: '抖音', url: 'https://www.douyin.com/', icon: 'https://icons.bootstrap.ac.cn/assets/icons/tiktok.svg' },
+        { name: 'YouTube', url: 'https://www.youtube.com/', icon: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/youtube/default.svg' },
+        { name: '哔哩哔哩', url: 'https://www.bilibili.com/', icon: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/bilibili/default.svg' },
+        { name: 'Blender', url: 'https://www.blender.org/', icon: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/blender/default.svg' },
+        { name: '米哈游', url: 'https://www.mihoyo.com/', icon: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/mihoyo/default.svg' },
+        { name: '米哈云游', url: 'https://mhyy.mihoyo.com/', icon: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/mihoyo/default.svg' },
+        { name: 'DeepSeek', url: 'https://www.deepseek.com/', icon: 'https://api.iconify.design/simple-icons/deepseek.svg?color=%234d6bfe' },
+        { name: '豆包', url: 'https://www.doubao.com/', icon: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/doubao/default.svg' },
+        { name: 'GitHub', url: 'https://github.com/', icon: 'https://cdn.jsdelivr.net/npm/@thesvg/static/dist/svg/github/default.svg' },
+        { name: 'QQ邮箱', url: 'https://mail.qq.com/', icon: 'https://res.wx.qq.com/t/webmail/webmail/res/images/qqmail_favicon_96h.8d124a7.png' }
+      ];
+
+      var sites = [];
+      try {
+        var savedSites = localStorage.getItem('sites');
+        sites = savedSites ? JSON.parse(savedSites) : defaultSites.slice();
+      } catch (e) {
+        sites = defaultSites.slice();
+      }
+
+      function saveSites() {
+        try { localStorage.setItem('sites', JSON.stringify(sites)); } catch (e) {}
+      }
+
+      function getHost(url) {
+        try { return new URL(url).hostname; } catch (e) { return ''; }
+      }
+
+      function getAutoIcon(url) {
+        var host = getHost(url);
+        if (!host) return '';
+        return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64';
+      }
+
+      function makeFallback(name, url) {
+        var text = (name || getHost(url) || '?').trim().charAt(0).toUpperCase();
+        var colors = ['#4ca97a', '#4d6bfe', '#e06c75', '#d19a66', '#61afef', '#c678dd', '#56b6c2'];
+        var hash = 0;
+        for (var i = 0; i < (name + url).length; i++) hash = (hash * 31 + (name + url).charCodeAt(i)) >>> 0;
+        var color = colors[hash % colors.length];
+        var div = document.createElement('div');
+        div.className = 'logo-fallback';
+        div.style.background = color;
+        div.textContent = text;
+        return div;
+      }
+
+      function renderSites() {
+        grid.innerHTML = '';
+        sites.forEach(function (site, index) {
+          var card = document.createElement('a');
+          card.className = 'card';
+          card.href = site.url;
+          card.target = '_blank';
+          card.rel = 'noopener noreferrer';
+
+          var del = document.createElement('button');
+          del.className = 'del-btn';
+          del.type = 'button';
+          del.textContent = '×';
+          del.title = '删除该网址';
+          del.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            sites.splice(index, 1);
+            saveSites();
+            renderSites();
+          });
+          card.appendChild(del);
+
+          var logoWrap = document.createElement('span');
+          logoWrap.className = 'logo-wrap';
+
+          var iconUrl = site.icon || getAutoIcon(site.url);
+          if (iconUrl) {
+            var img = document.createElement('img');
+            img.src = iconUrl;
+            img.alt = site.name;
+            img.loading = 'lazy';
+            img.onerror = function () {
+              logoWrap.innerHTML = '';
+              logoWrap.appendChild(makeFallback(site.name, site.url));
+            };
+            logoWrap.appendChild(img);
+          } else {
+            logoWrap.appendChild(makeFallback(site.name, site.url));
+          }
+          card.appendChild(logoWrap);
+
+          var nameSpan = document.createElement('span');
+          nameSpan.className = 'name';
+          nameSpan.textContent = site.name;
+          card.appendChild(nameSpan);
+
+          grid.appendChild(card);
+        });
+
+        // 末尾添加“添加网站”卡片
+        var addCard = document.createElement('button');
+        addCard.type = 'button';
+        addCard.className = 'card add-card';
+        addCard.innerHTML = '<span class="plus">＋</span><span class="name">添加网站</span>';
+        addCard.addEventListener('click', function (e) {
+          e.stopPropagation();
+          openPanel(settingsPanel, settingsToggle);
+          document.getElementById('add-name').focus();
+        });
+        grid.appendChild(addCard);
+      }
+
+      // ===== 透明度 =====
+      var alphaPanel = document.getElementById('alpha-panel');
+      var alphaRange = document.getElementById('alpha-range');
+      var alphaVal = document.getElementById('alpha-val');
+      var alphaToggle = document.getElementById('alpha-toggle');
+
+      function applyAlpha(percent) {
+        var p = Math.max(0, Math.min(100, Number(percent)));
+        root.style.setProperty('--alpha', (p / 100).toFixed(2));
+        alphaRange.value = p;
+        alphaVal.textContent = p + '%';
+      }
+      var savedAlpha = 55;
+      try { var s = localStorage.getItem('alpha'); if (s !== null) savedAlpha = Number(s); } catch (e) {}
+      applyAlpha(savedAlpha);
+      alphaRange.addEventListener('input', function () {
+        applyAlpha(this.value);
+        try { localStorage.setItem('alpha', this.value); } catch (e) {}
+      });
+
+      // ===== 音量 =====
+      var audio = document.getElementById('bgm');
+      var btn = document.getElementById('music-toggle');
+      var volumePanel = document.getElementById('volume-panel');
+      var volumeRange = document.getElementById('volume-range');
+      var volumeVal = document.getElementById('volume-val');
+      var volumeToggle = document.getElementById('volume-toggle');
+
+      function applyVolume(percent) {
+        var p = Math.max(0, Math.min(100, Number(percent)));
+        audio.volume = p / 100;
+        volumeRange.value = p;
+        volumeVal.textContent = p + '%';
+      }
+      var savedVolume = 50;
+      try { var v = localStorage.getItem('volume'); if (v !== null) savedVolume = Number(v); } catch (e) {}
+      applyVolume(savedVolume);
+      volumeRange.addEventListener('input', function () {
+        applyVolume(this.value);
+        try { localStorage.setItem('volume', this.value); } catch (e) {}
+      });
+
+      // ===== 面板互斥 =====
+      var settingsPanel = document.getElementById('settings-panel');
+      var settingsToggle = document.getElementById('settings-toggle');
+
+      function openPanel(panel, toggle) {
+        [alphaPanel, volumePanel, settingsPanel].forEach(function (p) {
+          if (p !== panel) p.classList.remove('show');
+        });
+        panel.classList.toggle('show');
+      }
+
+      alphaToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openPanel(alphaPanel, alphaToggle);
+      });
+      volumeToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openPanel(volumePanel, volumeToggle);
+      });
+      settingsToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openPanel(settingsPanel, settingsToggle);
+      });
+
+      document.addEventListener('click', function (e) {
+        [alphaPanel, volumePanel, settingsPanel].forEach(function (panel) {
+          if (!panel.contains(e.target) && !panel.previousElementSibling) return;
+        });
+        if (!alphaPanel.contains(e.target) && !alphaToggle.contains(e.target)) alphaPanel.classList.remove('show');
+        if (!volumePanel.contains(e.target) && !volumeToggle.contains(e.target)) volumePanel.classList.remove('show');
+        if (!settingsPanel.contains(e.target) && !settingsToggle.contains(e.target)) settingsPanel.classList.remove('show');
+      });
+
+      // ===== 添加网址 =====
+      var addName = document.getElementById('add-name');
+      var addUrl = document.getElementById('add-url');
+      var addSiteBtn = document.getElementById('add-site-btn');
+
+      addSiteBtn.addEventListener('click', function () {
+        var name = addName.value.trim();
+        var url = addUrl.value.trim();
+        if (!url) return;
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        if (!name) name = getHost(url) || '新网站';
+        var icon = getAutoIcon(url);
+        sites.push({ name: name, url: url, icon: icon });
+        saveSites();
+        renderSites();
+        addName.value = '';
+        addUrl.value = '';
+        settingsPanel.classList.remove('show');
+      });
+
+      // ===== 自定义背景 =====
+      var bgUrl = document.getElementById('bg-url');
+      var bgFile = document.getElementById('bg-file');
+      var applyBgBtn = document.getElementById('apply-bg-btn');
+      var resetBgBtn = document.getElementById('reset-bg-btn');
+      var defaultBgPortrait = "https://upload-bbs.miyoushe.com/upload/2023/11/11/352386279/027ad232383fb3b52b4ba7b04f96a7fe_7031467220802069624.jpg?x-oss-process=image/resize,s_600/quality,q_80/auto-orient,0/interlace,1/format,jpg";
+      var defaultBgLandscape = "https://upload-bbs.miyoushe.com/upload/2025/09/30/162891450/f71f30e005011ea1cd4b2022f5433214_3652339814097738185.jpg";
+
+      function applyCustomBg(url) {
+        if (!url) return;
+        // 用内联样式覆盖横竖屏默认背景
+        document.body.style.backgroundImage = 'url("' + url + '")';
+        try { localStorage.setItem('customBg', url); } catch (e) {}
+      }
+
+      function resetBg() {
+        document.body.style.backgroundImage = '';
+        try { localStorage.removeItem('customBg'); } catch (e) {}
+      }
+
+      applyBgBtn.addEventListener('click', function () {
+        var u = bgUrl.value.trim();
+        if (u) {
+          applyCustomBg(u);
+        } else if (bgFile.files && bgFile.files[0]) {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            applyCustomBg(ev.target.result);
+          };
+          reader.readAsDataURL(bgFile.files[0]);
+        }
+      });
+
+      bgFile.addEventListener('change', function () {
+        if (this.files && this.files[0]) {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            applyCustomBg(ev.target.result);
+          };
+          reader.readAsDataURL(this.files[0]);
+        }
+      });
+
+      resetBgBtn.addEventListener('click', resetBg);
+
+      try {
+        var savedBg = localStorage.getItem('customBg');
+        if (savedBg) document.body.style.backgroundImage = 'url("' + savedBg + '")';
+      } catch (e) {}
+
+      // ===== 自定义音乐 =====
+      var musicUrl = document.getElementById('music-url');
+      var musicFile = document.getElementById('music-file');
+      var applyMusicBtn = document.getElementById('apply-music-btn');
+
+      function applyMusic(src) {
+        audio.src = src;
+        audio.load();
+        audio.play().then(function () {
+          btn.title = '背景音乐播放中（点击暂停）';
+        }).catch(function () {});
+        try { localStorage.setItem('customMusic', src); } catch (e) {}
+      }
+
+      applyMusicBtn.addEventListener('click', function () {
+        var u = musicUrl.value.trim();
+        if (u) applyMusic(u);
+      });
+
+      musicFile.addEventListener('change', function () {
+        if (this.files && this.files[0]) {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            applyMusic(ev.target.result);
+          };
+          reader.readAsDataURL(this.files[0]);
+        }
+      });
+
+      try {
+        var savedMusic = localStorage.getItem('customMusic');
+        if (savedMusic) audio.src = savedMusic;
+        else audio.src = 'sakura.mp3';
+      } catch (e) {
+        audio.src = 'sakura.mp3';
+      }
+
+      // ===== 主题 =====
+      var themeBtn = document.getElementById('theme-toggle');
+      function applyTheme(theme) {
+        if (theme === 'dark') {
+          root.setAttribute('data-theme', 'dark');
+          themeBtn.title = '切换到浅色';
+        } else {
+          root.removeAttribute('data-theme');
+          themeBtn.title = '切换到深色';
+        }
+      }
+      var savedTheme = 'light';
+      try { savedTheme = localStorage.getItem('theme') || 'light'; } catch (e) {}
+      applyTheme(savedTheme);
+      themeBtn.addEventListener('click', function () {
+        var isDark = root.getAttribute('data-theme') === 'dark';
+        var next = isDark ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+
+      // ===== 农历 =====
+      var LUNAR_INFO = [
+        0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+        0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+        0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+        0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+        0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+        0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+        0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+        0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+        0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+        0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x05ac0,0x0ab60,0x096d5,0x092e0,
+        0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+        0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+        0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+        0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+        0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+        0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+        0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+        0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+        0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+        0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+        0x0d520
+      ];
+
+      var lunarMonthNames = ['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+      var lunarDayNames = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+                           '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+                           '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+      var gzNames = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+      var zhiNames = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+      var animals = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+
+      function lunarYearDays(y) {
+        var sum = 348;
+        for (var i = 0x8000; i > 0x8; i >>= 1) sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0;
+        return sum + leapDays(y);
+      }
+      function leapDays(y) {
+        if (leapMonth(y)) return (LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29;
+        return 0;
+      }
+      function leapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }
+      function monthDays(y, m) { return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+
+      function solarToLunar(y, m, d) {
+        if (y < 1900 || y > 2100) return null;
+        var baseDate = new Date(1900, 0, 31);
+        var objDate = new Date(y, m - 1, d);
+        var offset = Math.floor((objDate - baseDate) / 86400000);
+        var i, temp = 0;
+        for (i = 1900; i < 2101 && offset > 0; i++) {
+          temp = lunarYearDays(i);
+          offset -= temp;
+        }
+        if (offset < 0) { offset += temp; i--; }
+        var year = i;
+        var leap = leapMonth(i);
+        var isLeap = false;
+        var month;
+        for (month = 1; month < 13 && offset > 0; month++) {
+          if (leap > 0 && month === (leap + 1) && !isLeap) {
+            month--; isLeap = true; temp = leapDays(year);
+          } else {
+            temp = monthDays(year, month);
+          }
+          if (isLeap && month === (leap + 1)) isLeap = false;
+          offset -= temp;
+        }
+        if (offset === 0 && leap > 0 && month === leap + 1) {
+          if (isLeap) isLeap = false;
+          else { isLeap = true; month--; }
+        }
+        if (offset < 0) { offset += temp; month--; }
+        var day = offset + 1;
+        var idx = (year - 4) % 60;
+        if (idx < 0) idx += 60;
+        return {
+          lYear: year, lMonth: month, lDay: day, isLeap: isLeap,
+          gzYear: gzNames[idx % 10] + zhiNames[idx % 12],
+          animal: animals[(year - 4) % 12]
+        };
+      }
+
+      function getLunarCn(lunar) {
+        if (!lunar) return '';
+        var mStr = (lunar.isLeap ? '闰' : '') + lunarMonthNames[lunar.lMonth - 1] + '月';
+        var dStr = lunarDayNames[lunar.lDay - 1];
+        return lunar.gzYear + '年（' + lunar.animal + '）' + mStr + dStr;
+      }
+
+      // ===== 自动对时 =====
+      var timeOffset = 0;
+      function nowCorrected() { return new Date(Date.now() + timeOffset); }
+
+      function fetchWithTimeout(url, timeout) {
+        return new Promise(function (resolve, reject) {
+          var controller = new AbortController();
+          var timer = setTimeout(function () {
+            controller.abort(); reject(new Error('timeout'));
+          }, timeout);
+          fetch(url, { signal: controller.signal, cache: 'no-store' })
+            .then(function (res) {
+              clearTimeout(timer);
+              if (!res.ok) throw new Error('bad status');
+              return res.json();
+            })
+            .then(resolve)
+            .catch(function (err) { clearTimeout(timer); reject(err); });
+        });
+      }
+
+      function syncTime() {
+        var t0 = Date.now();
+        fetchWithTimeout('https://worldtimeapi.org/api/timezone/Etc/UTC', 4000)
+          .then(function (data) {
+            var serverDate = new Date(data.utc_datetime);
+            var t1 = Date.now();
+            timeOffset = serverDate.getTime() - (t0 + t1) / 2;
+            updateClock();
+          })
+          .catch(function () {
+            return fetchWithTimeout('https://timeapi.io/api/Time/current/zone?timeZone=UTC', 4000)
+              .then(function (data) {
+                var serverDate = new Date(Date.UTC(data.year, data.month - 1, data.day, data.hour, data.minute, data.seconds));
+                var t1 = Date.now();
+                timeOffset = serverDate.getTime() - (t0 + t1) / 2;
+                updateClock();
+              });
+          })
+          .catch(function () {});
+      }
+
+      var clockEl = document.getElementById('clock');
+      var solarEl = document.getElementById('solar-date');
+      var lunarEl = document.getElementById('lunar-date');
+      var weekNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+      function updateClock() {
+        var now = nowCorrected();
+        clockEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+        var y = now.getFullYear(), mo = now.getMonth() + 1, d = now.getDate();
+        solarEl.textContent = y + '年' + mo + '月' + d + '日 ' + weekNames[now.getDay()];
+        try {
+          var lunar = solarToLunar(y, mo, d);
+          lunarEl.textContent = '农历 ' + getLunarCn(lunar);
+        } catch (e) {
+          lunarEl.textContent = '农历获取失败';
+        }
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+      syncTime();
+      setInterval(syncTime, 10 * 60 * 1000);
+
+      // ===== 日历弹窗 =====
+      var timePanel = document.getElementById('time-panel');
+      var calOverlay = document.getElementById('calendar-overlay');
+      var calTitle = document.getElementById('cal-title');
+      var calYearSelect = document.getElementById('cal-year-select');
+      var calMonthSelect = document.getElementById('cal-month-select');
+      var calDays = document.getElementById('cal-days');
+      var calPrevYear = document.getElementById('cal-prev-year');
+      var calNextYear = document.getElementById('cal-next-year');
+      var calToday = document.getElementById('cal-today');
+      var calClose = document.getElementById('cal-close');
+
+      var today = nowCorrected();
+      var baseYear = today.getFullYear();
+      var minYear = baseYear - 10;
+      var maxYear = baseYear + 10;
+      var viewYear = baseYear;
+      var viewMonth = today.getMonth() + 1;
+
+      function buildYearOptions() {
+        calYearSelect.innerHTML = '';
+        for (var y = minYear; y <= maxYear; y++) {
+          var opt = document.createElement('option');
+          opt.value = y; opt.textContent = y + '年';
+          calYearSelect.appendChild(opt);
+        }
+      }
+      function buildMonthOptions() {
+        calMonthSelect.innerHTML = '';
+        for (var m = 1; m <= 12; m++) {
+          var opt = document.createElement('option');
+          opt.value = m; opt.textContent = m + '月';
+          calMonthSelect.appendChild(opt);
+        }
+      }
+
+      function renderCalendar(y, m) {
+        viewYear = y; viewMonth = m;
+        calTitle.textContent = y + '年' + m + '月';
+        calYearSelect.value = y; calMonthSelect.value = m;
+        calDays.innerHTML = '';
+        var firstDay = new Date(y, m - 1, 1).getDay();
+        var daysInMonth = new Date(y, m, 0).getDate();
+        var prevMonthDays = new Date(y, m - 1, 0).getDate();
+
+        for (var i = 0; i < 42; i++) {
+          var cell = document.createElement('div');
+          cell.className = 'cal-day';
+          var dayNum, cellY = y, cellM = m;
+          if (i < firstDay) {
+            dayNum = prevMonthDays - firstDay + i + 1;
+            cellM = m - 1;
+            if (cellM < 1) { cellM = 12; cellY = y - 1; }
+            cell.classList.add('other');
+          } else if (i >= firstDay + daysInMonth) {
+            dayNum = i - (firstDay + daysInMonth) + 1;
+            cellM = m + 1;
+            if (cellM > 12) { cellM = 1; cellY = y + 1; }
+            cell.classList.add('other');
+          } else {
+            dayNum = i - firstDay + 1;
+          }
+
+          if (cellY === today.getFullYear() && cellM === today.getMonth() + 1 && dayNum === today.getDate()) {
+            cell.classList.add('today');
+          }
+
+          var numSpan = document.createElement('span');
+          numSpan.textContent = dayNum;
+          cell.appendChild(numSpan);
+
+          var lunarMini = document.createElement('span');
+          lunarMini.className = 'lunar-mini';
+          try {
+            var lunar = solarToLunar(cellY, cellM, dayNum);
+            if (lunar) {
+              lunarMini.textContent = (lunar.lDay === 1)
+                ? ((lunar.isLeap ? '闰' : '') + lunarMonthNames[lunar.lMonth - 1] + '月')
+                : lunarDayNames[lunar.lDay - 1];
+            }
+          } catch (e) {}
+          cell.appendChild(lunarMini);
+          calDays.appendChild(cell);
+        }
+      }
+
+      function openCalendar() {
+        today = nowCorrected();
+        baseYear = today.getFullYear();
+        minYear = baseYear - 10; maxYear = baseYear + 10;
+        buildYearOptions(); buildMonthOptions();
+        renderCalendar(today.getFullYear(), today.getMonth() + 1);
+        calOverlay.classList.add('show');
+      }
+      function closeCalendar() { calOverlay.classList.remove('show'); }
+
+      timePanel.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openCalendar();
+      });
+      calOverlay.addEventListener('click', function (e) {
+        if (e.target === calOverlay) closeCalendar();
+      });
+      calClose.addEventListener('click', closeCalendar);
+      calYearSelect.addEventListener('change', function () { renderCalendar(Number(this.value), viewMonth); });
+      calMonthSelect.addEventListener('change', function () { renderCalendar(viewYear, Number(this.value)); });
+      calPrevYear.addEventListener('click', function () { renderCalendar(Math.max(minYear, viewYear - 1), viewMonth); });
+      calNextYear.addEventListener('click', function () { renderCalendar(Math.min(maxYear, viewYear + 1), viewMonth); });
+      calToday.addEventListener('click', function () {
+        today = nowCorrected();
+        renderCalendar(today.getFullYear(), today.getMonth() + 1);
+      });
+
+      // ===== 背景音乐自动播放 =====
+      function tryAutoPlay() {
+        var p = audio.play();
+        if (p && p.catch) {
+          p.then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
+        }
+      }
+      tryAutoPlay();
+
+      var interacted = false;
+      function onFirstInteract() {
+        if (interacted) return;
+        interacted = true;
+        if (audio.paused) {
+          audio.play().then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
+        }
+        document.removeEventListener('click', onFirstInteract);
+        document.removeEventListener('touchstart', onFirstInteract);
+        document.removeEventListener('keydown', onFirstInteract);
+      }
+      document.addEventListener('click', onFirstInteract);
+      document.addEventListener('touchstart', onFirstInteract);
+      document.addEventListener('keydown', onFirstInteract);
+
+      btn.addEventListener('click', function () {
+        if (audio.paused) {
+          audio.play().then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
+        } else {
+          audio.pause();
+          btn.title = '背景音乐已暂停（点击播放）';
+        }
+      });
+
+      // 初始化渲染网站
+      renderSites();
+    })();
+  </script>
+</body>
+</html>
