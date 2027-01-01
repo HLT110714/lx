@@ -404,25 +404,59 @@
       font-weight: 800; opacity: .65; font-size: 15px; padding: 2px 4px;
     }
 
+    /* ===== 全屏介绍视频遮罩 ===== */
     .welcome {
       position: fixed; inset: 0; z-index: 100;
+      background: #000;
       display: flex; align-items: center; justify-content: center;
-      padding: 24px; background: rgba(20, 28, 16, 0.58);
-      cursor: pointer; transition: opacity .35s ease, visibility .35s ease;
+      transition: opacity .35s ease, visibility .35s ease;
+      overflow: hidden;
     }
     .welcome.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .welcome-card {
-      width: 100%; max-width: 430px; padding: 26px 28px; border-radius: 20px;
-      background: rgba(255,255,255,.96); color: #24301c;
-      box-shadow: 0 18px 48px rgba(0,0,0,.3); text-align: left;
-      max-height: 86vh; overflow-y: auto;
+
+    .intro-video {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
+      object-fit: contain;
+      background: #000;
+      display: block;
     }
-    [data-theme="dark"] .welcome-card { background: rgba(18,24,16,.96); color: #eef5e6; }
-    .welcome-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
-    .welcome-card p.lead { font-size: 13px; opacity: .8; margin-bottom: 16px; }
-    .welcome-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; }
-    .welcome-card li::before { content: "· "; font-weight: 800; color: #4ca97a; }
-    .welcome-hint { margin-top: 18px; text-align: center; font-size: 12px; font-weight: 700; color: #4ca97a; }
+
+    .intro-play-btn {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 14px 24px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(111, 211, 160, 0.95);
+      color: #163023;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      display: none;
+      z-index: 2;
+    }
+    .intro-play-btn.show { display: block; }
+
+    .intro-skip {
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(0,0,0,.55);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 3;
+    }
 
     .calendar-overlay {
       position: fixed; inset: 0; z-index: 60;
@@ -584,9 +618,6 @@
       .settings-panel input[type="text"],
       .settings-panel input[type="url"] { font-size: 16px; }
 
-      .welcome { padding: 16px; }
-      .welcome-card { padding: 20px 18px; }
-
       .calendar-panel { padding: 14px 12px 12px; }
       .cal-day { min-height: 48px; font-size: 12px; }
       .cal-day .lunar-mini { font-size: 8px; }
@@ -604,18 +635,18 @@
   </style>
 </head>
 <body>
+  <!-- 全屏介绍视频 -->
   <div class="welcome" id="welcome">
-    <div class="welcome-card">
-      <h2>欢迎到来</h2>
-      <p class="lead">这里汇集常用平台，一点直达，陪你奔赴每一天。</p>
-      <ul>
-        <li>常用平台导航：点击卡片直达；支持添加/删除网址，添加时自动生成图标。</li>
-        <li>时间与农历：自动对时，显示公历、星期与农历；点击可查看前后十年日历。</li>
-        <li>按钮区：自定义设置、音量、主题切换、音乐开关。</li>
-        <li>默认内置多张本地背景（bg1~bg4.jpg）与多首本地音乐（music1~music3.mp3），可在自定义设置中自由切换，上传项会持久保存。</li>
-      </ul>
-      <div class="welcome-hint">点击任意位置进入</div>
-    </div>
+    <video
+      id="intro-video"
+      class="intro-video"
+      src="intro.mp4"
+      autoplay
+      playsinline
+      preload="auto"
+    ></video>
+    <button class="intro-play-btn" id="intro-play-btn">点击播放介绍视频</button>
+    <button class="intro-skip" id="intro-skip">跳过</button>
   </div>
 
   <div class="container">
@@ -628,7 +659,7 @@
       <div class="clock" id="clock">--:--:--</div>
       <div class="date-row">
         <span id="solar-date">加载中…</span>
-        <span class="lunar" id="lunar-date">加载中…</span>
+        <span id="lunar-date">加载中…</span>
       </div>
     </section>
 
@@ -740,6 +771,9 @@
 
       var root = document.documentElement;
       var welcome = document.getElementById('welcome');
+      var introVideo = document.getElementById('intro-video');
+      var introPlayBtn = document.getElementById('intro-play-btn');
+      var introSkip = document.getElementById('intro-skip');
       var grid = document.getElementById('grid');
       var toastEl = document.getElementById('toast');
       var toastTimer = null;
@@ -751,79 +785,99 @@
         toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
       }
 
-      welcome.addEventListener('click', function () {
+          // ===== 全屏介绍视频：有声播放，结束/跳过/异常自动退出 =====
+      var introExited = false;
+
+      function enterPage() {
+        if (introExited) return;
+        introExited = true;
+
         welcome.classList.add('hide');
+
+        try {
+          if (introVideo) {
+            introVideo.pause();
+          }
+        } catch (e) {}
+
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(function () {});
+          }
+          if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        } catch (e) {}
+
+        try {
+          if (audio.paused) {
+            audio.play().then(function () {
+              btn.title = '背景音乐播放中（点击暂停）';
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      }
+
+      function tryFullscreen(videoEl) {
+        try {
+          if (videoEl.requestFullscreen) {
+            videoEl.requestFullscreen().catch(function () {});
+          } else if (videoEl.webkitRequestFullscreen) {
+            videoEl.webkitRequestFullscreen();
+          }
+        } catch (e) {}
+      }
+
+      function playIntroWithSound() {
+        if (!introVideo) {
+          enterPage();
+          return;
+        }
+
+        introVideo.muted = false;
+        introVideo.volume = 1;
+
+        var p = introVideo.play();
+        if (p && p.catch) {
+          p.then(function () {
+            introPlayBtn.classList.remove('show');
+            tryFullscreen(introVideo);
+          }).catch(function () {
+            introPlayBtn.classList.add('show');
+          });
+        } else {
+          introPlayBtn.classList.remove('show');
+          tryFullscreen(introVideo);
+        }
+      }
+
+      introPlayBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        playIntroWithSound();
       });
 
-      // ===== IndexedDB =====
-      var dbPromise = null;
-      function openDB() {
-        if (dbPromise) return dbPromise;
-        dbPromise = new Promise(function (resolve, reject) {
-          if (!('indexedDB' in window)) return reject(new Error('no indexedDB'));
-          var req = indexedDB.open('navAppDB', 1);
-          req.onupgradeneeded = function () {
-            var db = req.result;
-            if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets', { keyPath: 'id' });
-          };
-          req.onsuccess = function () { resolve(req.result); };
-          req.onerror = function () { reject(req.error); };
-        });
-        return dbPromise;
-      }
+      introSkip.addEventListener('click', function (e) {
+        e.stopPropagation();
+        enterPage();
+      });
 
-      function idbPut(rec) {
-        return openDB().then(function (db) {
-          return new Promise(function (resolve, reject) {
-            var tx = db.transaction('assets', 'readwrite');
-            tx.objectStore('assets').put(rec);
-            tx.oncomplete = function () { resolve(); };
-            tx.onerror = function () { reject(tx.error); };
-          });
-        });
-      }
+      if (introVideo) {
+        introVideo.addEventListener('ended', enterPage);
 
-      function idbGet(id) {
-        return openDB().then(function (db) {
-          return new Promise(function (resolve, reject) {
-            var tx = db.transaction('assets', 'readonly');
-            var req = tx.objectStore('assets').get(id);
-            req.onsuccess = function () { resolve(req.result || null); };
-            req.onerror = function () { reject(req.error); };
-          });
+        introVideo.addEventListener('timeupdate', function () {
+          if (introExited) return;
+          var d = introVideo.duration;
+          if (isFinite(d) && d > 0 && introVideo.currentTime >= d - 0.15) {
+            enterPage();
+          }
         });
-      }
 
-      function idbDelete(id) {
-        return openDB().then(function (db) {
-          return new Promise(function (resolve, reject) {
-            var tx = db.transaction('assets', 'readwrite');
-            tx.objectStore('assets').delete(id);
-            tx.oncomplete = function () { resolve(); };
-            tx.onerror = function () { reject(tx.error); };
-          });
-        });
-      }
+        introVideo.addEventListener('error', enterPage);
 
-      function idbClear() {
-        return openDB().then(function (db) {
-          return new Promise(function (resolve, reject) {
-            var tx = db.transaction('assets', 'readwrite');
-            tx.objectStore('assets').clear();
-            tx.oncomplete = function () { resolve(); };
-            tx.onerror = function () { reject(tx.error); };
-          });
-        });
-      }
-
-      var objectUrls = [];
-      function toDisplaySrc(src) {
-        if (src && src.blob) {
-          var url = URL.createObjectURL(src.blob);
-          objectUrls.push(url);
-          return url;
-        }
-        return src;
+        // 开始尝试有声自动播放
+        playIntroWithSound();
+      } else {
+        enterPage();
       }
 
       // ===== 默认站点 =====
@@ -1046,8 +1100,7 @@
               }
             }).catch(function () {});
           } else {
-            var src = toDisplaySrc(found.src);
-            document.body.style.backgroundImage = 'url("' + src + '")';
+            document.body.style.backgroundImage = 'url("' + found.src + '")';
           }
         } else {
           document.body.style.backgroundImage = '';
@@ -1153,7 +1206,6 @@
         } catch (e) {}
       }
 
-      // 离开前是否在播放
       var wasPlayingBeforeLeave = false;
 
       function leaveMusic() {
@@ -1631,39 +1683,6 @@
         confirmOverlay.classList.remove('show');
       });
 
-      // ===== 自动播放 =====
-      function tryAutoPlay() {
-        var p = audio.play();
-        if (p && p.catch) {
-          p.then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
-        }
-      }
-      tryAutoPlay();
-
-      var interacted = false;
-      function onFirstInteract() {
-        if (interacted) return;
-        interacted = true;
-        if (audio.paused) {
-          audio.play().then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
-        }
-        document.removeEventListener('click', onFirstInteract);
-        document.removeEventListener('touchstart', onFirstInteract);
-        document.removeEventListener('keydown', onFirstInteract);
-      }
-      document.addEventListener('click', onFirstInteract);
-      document.addEventListener('touchstart', onFirstInteract);
-      document.addEventListener('keydown', onFirstInteract);
-
-      btn.addEventListener('click', function () {
-        if (audio.paused) {
-          audio.play().then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
-        } else {
-          audio.pause();
-          btn.title = '背景音乐已暂停（点击播放）';
-        }
-      });
-
       // ===== 离开暂停，回来恢复 =====
       window.addEventListener('pagehide', leaveMusic);
       window.addEventListener('beforeunload', leaveMusic);
@@ -1675,10 +1694,19 @@
       window.addEventListener('focus', resumeMusicIfNeeded);
       window.addEventListener('pageshow', resumeMusicIfNeeded);
 
+      btn.addEventListener('click', function () {
+        if (audio.paused) {
+          audio.play().then(function () { btn.title = '背景音乐播放中（点击暂停）'; }).catch(function () {});
+        } else {
+          audio.pause();
+          btn.title = '背景音乐已暂停（点击播放）';
+        }
+      });
+
       renderSites();
 
       window.addEventListener('unload', function () {
-        objectUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+        try { if (introVideo) introVideo.pause(); } catch (e) {}
       });
     })();
   </script>
