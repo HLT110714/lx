@@ -785,7 +785,7 @@
         toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
       }
 
-          // ===== 全屏介绍视频：有声播放，结束/跳过/异常自动退出 =====
+      // ===== 全屏介绍视频：有声播放，结束/跳过/异常自动退出 =====
       var introExited = false;
 
       function enterPage() {
@@ -793,11 +793,10 @@
         introExited = true;
 
         welcome.classList.add('hide');
+        welcome.style.display = 'none';
 
         try {
-          if (introVideo) {
-            introVideo.pause();
-          }
+          if (introVideo) introVideo.pause();
         } catch (e) {}
 
         try {
@@ -874,10 +873,70 @@
 
         introVideo.addEventListener('error', enterPage);
 
-        // 开始尝试有声自动播放
         playIntroWithSound();
       } else {
         enterPage();
+      }
+
+      // ===== IndexedDB =====
+      var dbPromise = null;
+      function openDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise(function (resolve, reject) {
+          if (!('indexedDB' in window)) return reject(new Error('no indexedDB'));
+          var req = indexedDB.open('navAppDB', 1);
+          req.onupgradeneeded = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets', { keyPath: 'id' });
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error); };
+        });
+        return dbPromise;
+      }
+
+      function idbPut(rec) {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction('assets', 'readwrite');
+            tx.objectStore('assets').put(rec);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        });
+      }
+
+      function idbGet(id) {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction('assets', 'readonly');
+            var req = tx.objectStore('assets').get(id);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      }
+
+      function idbDelete(id) {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction('assets', 'readwrite');
+            tx.objectStore('assets').delete(id);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        });
+      }
+
+      function idbClear() {
+        return openDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction('assets', 'readwrite');
+            tx.objectStore('assets').clear();
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        });
       }
 
       // ===== 默认站点 =====
